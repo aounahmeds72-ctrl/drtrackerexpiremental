@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>DR Tracking &amp; Vehicle Receiving Management System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fafafa; --card:#fff; --text:#0a0a0a; --muted:#737373; --muted-2:#a3a3a3;
+  --border:#e5e5e5; --border-2:#d4d4d4; --black:#0a0a0a; --hover:#f5f5f5; --hover-2:#ededed;
+  --shadow-xs:0 1px 2px rgba(0,0,0,.04);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.06),0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.10);
+  --green:#16a34a; --green-bg:#dcfce7; --green-tx:#166534;
+  --yellow:#eab308; --yellow-bg:#fef9c3; --yellow-tx:#854d0e;
+  --orange:#f97316; --orange-bg:#ffedd5; --orange-tx:#9a3412;
+  --red:#dc2626; --red-bg:#fee2e2; --red-tx:#991b1b;
+}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,Roboto,'Helvetica Neue',Arial,sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+svg{display:inline-block;vertical-align:middle;flex-shrink:0}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted-2)}
+code{background:var(--hover);padding:2px 6px;border-radius:4px;font-size:12px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;color:var(--text)}
+
+.app{display:flex;min-height:100vh}
+.sidebar{width:248px;flex:0 0 248px;background:var(--card);border-right:1px solid var(--border);
+  position:fixed;top:0;left:0;bottom:0;z-index:60;display:flex;flex-direction:column;
+  transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.brand{padding:22px 20px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.brand .logo{width:40px;height:40px;border-radius:11px;flex:0 0 40px;background:var(--black);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;box-shadow:var(--shadow-sm)}
+.brand .logo svg{width:20px;height:20px}
+.brand h1{font-size:13.5px;color:var(--text);letter-spacing:-.1px;line-height:1.2;font-weight:700}
+.brand p{font-size:10.5px;color:var(--muted);margin-top:3px;letter-spacing:.5px;text-transform:uppercase;font-weight:600}
+.nav{padding:16px 12px;overflow-y:auto;flex:1}
+.nav .nav-label{font-size:10px;letter-spacing:1.2px;color:var(--muted-2);text-transform:uppercase;padding:10px 12px 8px;font-weight:700}
+.nav .nav-label:first-child{padding-top:0}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;background:transparent;border:0;color:#404040;
+  padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13.5px;text-align:left;margin-bottom:2px;
+  transition:background .15s,color .15s;font-weight:500}
+.nav button .ico{display:flex;align-items:center;justify-content:center;width:18px;height:18px;color:var(--muted)}
+.nav button .ico svg{width:18px;height:18px}
+.nav button:hover{background:var(--hover);color:var(--black)}
+.nav button:hover .ico{color:var(--black)}
+.nav button.active{background:var(--black);color:#fff;font-weight:600;box-shadow:var(--shadow-sm)}
+.nav button.active .ico{color:#fff}
+.sidebar-foot{padding:14px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.sidebar-foot strong{color:var(--text);font-weight:600}
+.main{margin-left:248px;flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:14px 26px;
+  display:flex;align-items:center;gap:18px;position:sticky;top:0;z-index:40}
+.hamburger{display:none;background:var(--card);border:1px solid var(--border);border-radius:10px;
+  width:40px;height:40px;align-items:center;justify-content:center;cursor:pointer;color:var(--black);transition:.15s}
+.hamburger:hover{background:var(--hover)}
+.page-title h2{font-size:16.5px;color:var(--text);font-weight:700;letter-spacing:-.2px}
+.page-title p{font-size:12px;color:var(--muted);margin-top:2px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.search-box{position:relative}
+.search-box input{width:300px;padding:10px 12px 10px 38px;border:1px solid var(--border);border-radius:10px;
+  background:var(--hover);font-size:13px;transition:.15s;color:var(--text)}
+.search-box input::placeholder{color:var(--muted-2)}
+.search-box input:focus{outline:none;border-color:var(--black);background:var(--card);box-shadow:0 0 0 3px rgba(10,10,10,.08)}
+.search-box .sicon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;display:flex}
+.search-box .sicon svg{width:16px;height:16px}
+.clock{background:var(--black);color:#fff;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:600;
+  white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.clock svg{width:13px;height:13px;opacity:.85}
+.content{padding:24px 26px 48px;flex:1}
+.view{display:none;animation:fade .2s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel{background:var(--card);border-radius:14px;box-shadow:var(--shadow-sm);border:1px solid var(--border);
+  padding:20px 22px;margin-bottom:18px}
+.panel-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.panel-head h3{font-size:14.5px;color:var(--text);font-weight:700;letter-spacing:-.1px}
+.panel-head .count-pill{background:var(--black);color:#fff;font-size:11.5px;font-weight:700;
+  padding:3px 10px;border-radius:999px;min-width:24px;text-align:center}
+.panel-head .spacer{margin-left:auto}
+.panel-head .subtle-tag{font-size:11px;color:var(--muted);background:var(--hover);padding:4px 10px;
+  border-radius:999px;border:1px solid var(--border);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.card{background:var(--card);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow-sm);
+  border:1px solid var(--border);position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.card .c-icon{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:9px;background:var(--hover);
+  display:flex;align-items:center;justify-content:center;color:var(--black)}
+.card .c-icon svg{width:16px;height:16px}
+.card .c-label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
+.card .c-value{font-size:28px;font-weight:800;color:var(--text);margin-top:8px;line-height:1.1;
+  font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.card .c-sub{font-size:11.5px;color:var(--muted-2);margin-top:6px;font-weight:500}
+.card.emphasis{background:var(--black);border-color:var(--black)}
+.card.emphasis .c-label{color:#a3a3a3}
+.card.emphasis .c-value{color:#fff}
+.card.emphasis .c-sub{color:#737373}
+.card.emphasis .c-icon{background:#262626;color:#fff}
+
+/* Add view layout */
+.add-layout{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+@media(max-width:1000px){.add-layout{grid-template-columns:1fr}}
+.edit-list{max-height:640px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;margin-top:10px}
+.edit-item{padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:.12s}
+.edit-item:last-child{border-bottom:0}
+.edit-item:hover{background:var(--hover)}
+.edit-item.active{background:var(--hover);border-left:3px solid var(--black);padding-left:11px}
+.edit-item .ei-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px}
+.edit-item .ei-top strong{font-size:12.5px;color:var(--text)}
+.edit-item .ei-sub{font-size:11px;color:var(--muted);line-height:1.55}
+.empty-list{padding:24px 16px;text-align:center;color:var(--muted-2);font-size:12px;font-style:italic}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;
+  text-transform:uppercase;letter-spacing:.6px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--border-2);
+  border-radius:10px;font-size:13.5px;background:var(--card);color:var(--text);transition:.15s}
+.field textarea{resize:vertical;min-height:80px;line-height:1.55;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12.5px}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted-2)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--black);box-shadow:0 0 0 3px rgba(10,10,10,.08)}
+.field input[readonly]{background:var(--hover);color:var(--muted)}
+.input-row{display:flex;gap:8px}
+.input-row input{flex:1;min-width:0}
+.switch-field{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border-2);
+  border-radius:10px;padding:8px 12px;height:42px;background:var(--card)}
+.switch-field .sf-label{font-size:13px;color:var(--text);font-weight:500;display:flex;align-items:center;gap:7px}
+.switch-field .sf-label svg{width:15px;height:15px;color:var(--muted)}
+.switch{position:relative;display:inline-block;width:40px;height:22px;flex:0 0 40px}
+.switch input{opacity:0;width:0;height:0}
+.switch .slider{position:absolute;cursor:pointer;inset:0;background:var(--border-2);border-radius:22px;transition:.2s}
+.switch .slider:before{content:"";position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:#fff;
+  border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked + .slider{background:var(--black)}
+.switch input:checked + .slider:before{transform:translateX(18px)}
+.toggle-row{display:flex;gap:10px}
+.radio-pill{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border-2);
+  border-radius:10px;padding:10px 12px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);
+  background:var(--card);transition:.15s;user-select:none}
+.radio-pill input{display:none}
+.radio-pill:has(input:checked){border-color:var(--black);background:var(--black);color:#fff}
+.form-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--border)}
+
+.btn{padding:10px 18px;border-radius:10px;border:0;font-size:13px;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s;
+  white-space:nowrap;line-height:1.2;min-height:40px}
+.btn svg{width:15px;height:15px}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--black);color:#fff;box-shadow:var(--shadow-sm)}
+.btn-primary:hover{background:#262626}
+.btn-outline{background:var(--card);border:1.5px solid var(--black);color:var(--black)}
+.btn-outline:hover{background:var(--black);color:#fff}
+.btn-ghost{background:var(--card);border:1px solid var(--border-2);color:var(--text)}
+.btn-ghost:hover{background:var(--hover);border-color:var(--muted-2)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-danger-outline{background:var(--card);border:1px solid var(--red);color:var(--red)}
+.btn-danger-outline:hover{background:var(--red);color:#fff}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:9px;min-height:34px}
+.btn-sm svg{width:13px;height:13px}
+.btn-xs{padding:5px 10px;font-size:11.5px;border-radius:8px;min-height:28px;font-weight:600}
+.btn-xs svg{width:12px;height:12px}
+.btn-icon{padding:8px;min-width:34px}
+
+.filter-bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;
+  background:var(--hover);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.filter-bar .field{margin:0}
+.filter-bar .field label{font-size:10px;margin-bottom:4px}
+.filter-bar .field input,.filter-bar .field select{padding:8px 11px;font-size:12.5px;min-width:130px;
+  background:var(--card);border-radius:9px;min-height:36px}
+.filter-bar .btn{margin-left:auto}
+
+.table-wrap{background:var(--card);border-radius:12px;box-shadow:var(--shadow-xs);overflow:auto;
+  border:1px solid var(--border);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12.8px;min-width:100%}
+thead th{background:var(--black);color:#fff;text-align:left;padding:11px 12px;font-weight:600;font-size:10.5px;
+  text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;position:sticky;top:0;z-index:2}
+thead th:first-child{border-top-left-radius:11px}
+thead th:last-child{border-top-right-radius:11px}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--border);white-space:nowrap;vertical-align:middle}
+tbody tr:nth-child(even){background:#fcfcfc}
+tbody tr:hover{background:var(--hover)}
+tbody tr:last-child td{border-bottom:0}
+td.num{color:var(--muted);font-weight:600}
+td.mono{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text)}
+td.empty{text-align:center;padding:40px 12px;color:var(--muted-2);font-style:italic;background:var(--card)!important}
+.tbl-actions{display:flex;gap:6px;align-items:center}
+.tbl-actions .btn{flex-shrink:0}
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:10.5px;
+  font-weight:700;letter-spacing:.3px;white-space:nowrap;text-transform:uppercase;line-height:1.2}
+.badge svg{width:11px;height:11px}
+.badge.transit{background:var(--hover-2);color:var(--text);border:1px solid var(--border-2)}
+.badge.pending{background:var(--black);color:#fff}
+.badge.closed{background:var(--card);color:var(--text);border:1.5px solid var(--black)}
+.badge.green{background:var(--green-bg);color:var(--green-tx)}
+.badge.yellow{background:var(--yellow-bg);color:var(--yellow-tx)}
+.badge.orange{background:var(--orange-bg);color:var(--orange-tx)}
+.badge.red{background:var(--red-bg);color:var(--red-tx)}
+.badge.grey{background:var(--hover-2);color:var(--muted);border:1px solid var(--border)}
+.badge.blue{background:#dbeafe;color:#1e40af}
+.badge.dark{background:var(--black);color:#fff}
+
+.preset-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.chip{background:var(--card);border:1px solid var(--border-2);color:var(--muted);padding:8px 16px;
+  border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.15s;min-height:36px}
+.chip:hover{border-color:var(--black);color:var(--black)}
+.chip.active{background:var(--black);border-color:var(--black);color:#fff}
+.custom-range{display:none;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.custom-range.show{display:flex;flex-wrap:wrap}
+.custom-range input{padding:7px 10px;border:1px solid var(--border-2);border-radius:9px;font-size:12.5px}
+.report-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.rstat{background:var(--hover);border:1px solid var(--border);border-radius:11px;padding:14px 15px}
+.rstat .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}
+.rstat .v{font-size:22px;font-weight:800;color:var(--text);margin-top:5px;
+  font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(10,10,10,.55);display:none;align-items:center;
+  justify-content:center;z-index:200;padding:16px;backdrop-filter:blur(3px);overflow-y:auto}
+.modal-backdrop.show{display:flex}
+.modal{background:var(--card);border-radius:16px;width:100%;max-width:480px;padding:24px;
+  box-shadow:var(--shadow-lg);animation:pop .2s cubic-bezier(.4,0,.2,1);margin:auto;max-height:92vh;overflow-y:auto}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h3{font-size:17px;color:var(--text);margin-bottom:4px;font-weight:700;letter-spacing:-.2px}
+.modal .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+.modal-info{background:var(--hover);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:18px}
+.modal-info .row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:12.8px}
+.modal-info .row span:first-child{color:var(--muted);font-weight:600}
+.modal-info .row span:last-child{color:var(--text);font-weight:700;text-align:right}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--black);color:#fff;padding:13px 20px;
+  border-radius:11px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;
+  transform:translateY(20px);pointer-events:none;transition:.28s cubic-bezier(.4,0,.2,1);z-index:300;
+  max-width:340px;border-left:4px solid var(--green)}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.error{border-left-color:var(--red)}
+.toast.info{border-left-color:#3b82f6}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(10,10,10,.45);z-index:55;backdrop-filter:blur(2px)}
+.overlay.show{display:block}
+
+.backup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.backup-card{background:var(--hover);border:1px solid var(--border);border-radius:12px;padding:18px;transition:.15s}
+.backup-card:hover{border-color:var(--border-2)}
+.backup-card h4{font-size:13.5px;color:var(--text);margin-bottom:6px;font-weight:700;display:flex;align-items:center;gap:8px}
+.backup-card h4 svg{width:15px;height:15px}
+.backup-card p{font-size:12.3px;color:var(--muted);margin-bottom:14px;line-height:1.55}
+.import-preview{margin-top:16px;border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.import-preview .ip-head{padding:10px 14px;background:var(--hover);border-bottom:1px solid var(--border);
+  font-size:12px;font-weight:700;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.import-preview .ip-head .tag{background:var(--card);border:1px solid var(--border);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.import-preview .ip-head .tag.ok{background:var(--green-bg);color:var(--green-tx);border-color:transparent}
+.import-preview .ip-head .tag.warn{background:var(--yellow-bg);color:var(--yellow-tx);border-color:transparent}
+.import-preview .ip-head .tag.err{background:var(--red-bg);color:var(--red-tx);border-color:transparent}
+.import-preview .ip-body{max-height:320px;overflow:auto}
+.import-errors{padding:10px 14px;background:#fff7ed;border-top:1px solid var(--border);
+  font-size:11.5px;color:#9a3412;max-height:120px;overflow:auto}
+.import-errors div{padding:2px 0}
+
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.spin{animation:spin .6s linear}
+
+@media(max-width:1080px){.search-box input{width:200px}}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .hamburger{display:flex}
+  .content{padding:18px 16px 48px}
+  .topbar{padding:12px 16px;gap:10px;flex-wrap:wrap}
+  .topbar-right{margin-left:auto;gap:8px}
+  .search-box input{width:150px}
+  .page-title h2{font-size:15px}
+  .page-title p{display:none}
+  .clock{font-size:11px;padding:8px 10px}
+  .clock svg{display:none}
+  .card .c-value{font-size:24px}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .panel{padding:16px 14px}
+  .add-layout{grid-template-columns:1fr}
+  .edit-list{max-height:260px}
+}
+@media(max-width:640px){
+  .search-box{display:none}
+  .content{padding:14px 12px 48px}
+  .topbar{padding:10px 12px}
+  .form-actions{flex-direction:column}
+  .form-actions .btn{width:100%}
+  .filter-bar{padding:12px}
+  .filter-bar .field{flex:1 1 100%}
+  .filter-bar .field input,.filter-bar .field select{min-width:0;width:100%}
+  .filter-bar .btn{margin-left:0;width:100%}
+  .modal{padding:20px 16px;border-radius:16px}
+  .modal-actions{flex-direction:column-reverse}
+  .modal-actions .btn{width:100%}
+  .cards{grid-template-columns:1fr 1fr;gap:10px}
+  .card{padding:14px 16px}
+  .card .c-value{font-size:20px}
+  .card .c-icon{width:26px;height:26px;top:12px;right:12px}
+  .card .c-icon svg{width:13px;height:13px}
+  .card .c-label{font-size:10px}
+  .card .c-sub{font-size:10.5px}
+  .preset-row{gap:6px}
+  .chip{padding:7px 12px;font-size:11.5px;min-height:32px}
+  .report-stats{grid-template-columns:1fr 1fr;gap:10px}
+  .rstat{padding:12px}
+  .rstat .v{font-size:18px}
+  .btn-sm{padding:6px 11px;font-size:11.5px;min-height:32px}
+  .btn-xs{padding:5px 8px;font-size:11px;min-height:26px}
+  tbody td{padding:9px 10px;font-size:12px}
+  thead th{padding:9px 10px;font-size:10px}
+}
+@media(max-width:400px){
+  .cards{grid-template-columns:1fr}
+  .report-stats{grid-template-columns:1fr}
+}
+.hint{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.hint.warn{color:#b45309;font-weight:600}
+.mt-2{margin-top:8px}.mt-3{margin-top:12px}.mt-4{margin-top:16px}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div><h1>DR Tracking</h1><p>Vehicle Receiving</p></div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-label">Operations</div>
+      <button data-view="dashboard" class="active"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Dashboard</button>
+      <button data-view="add"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Add New DR</button>
+      <div class="nav-label">Tracking</div>
+      <button data-view="transit"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>In Transit</button>
+      <button data-view="pending"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>Pending Offloading</button>
+      <button data-view="closed"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg></span>Closed DRs</button>
+      <div class="nav-label">System</div>
+      <button data-view="reports"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg></span>Reports</button>
+      <button data-view="backup"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6"/></svg></span>Data Backup</button>
+    </nav>
+    <div class="sidebar-foot"><strong>PKT</strong> · Asia/Karachi<br><span id="footCount">0 records stored</span></div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="page-title"><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Live overview of vehicle receiving</p></div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></span>
+          <input type="text" id="globalSearch" placeholder="Search Plan ID, DR No, Vehicle…" autocomplete="off">
+        </div>
+        <button class="btn btn-ghost btn-sm" id="refreshBtn" title="Revalidate all data">
+          <svg id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          Refresh
+        </button>
+        <div class="clock" id="clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>--</span></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="cards" id="dashCards"></div>
+        <div class="panel">
+          <div class="panel-head"><h3>Recent Records</h3><span class="spacer"></span>
+            <button class="btn btn-outline btn-sm" data-action="goto-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>New DR</button>
+          </div>
+          <div class="table-wrap" id="recentTable"></div>
+        </div>
+      </section>
+
+      <!-- ADD / EDIT -->
+      <section class="view" id="view-add">
+        <div class="add-layout">
+          <!-- Left: Navigator -->
+          <div class="panel" style="margin-bottom:0">
+            <div class="panel-head" style="margin-bottom:10px">
+              <h3>Existing DRs</h3>
+              <span class="count-pill" id="editListCount">0</span>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <input type="text" id="editListSearch" placeholder="Search Plan ID or DR No…" autocomplete="off">
+            </div>
+            <div class="edit-list" id="editList"></div>
+          </div>
+
+          <!-- Right: Form -->
+          <div class="panel add-form-panel" style="margin-bottom:0">
+            <div class="panel-head">
+              <h3 id="formTitle">New DR Entry</h3>
+              <span class="spacer"></span>
+              <span class="badge grey" id="formModeBadge">NEW RECORD</span>
+              <button class="btn btn-ghost btn-sm" data-action="clear-form" title="Start new record">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>New
+              </button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Plan ID *</label><input type="text" id="planId" placeholder="e.g. 949" autocomplete="off"></div>
+              <div class="field"><label>DR Number *</label><input type="text" id="drNumber" placeholder="e.g. DR-586-0445878" autocomplete="off"></div>
+              <div class="field"><label>Vehicle Number *</label><input type="text" id="vehicleNumber" placeholder="e.g. SMA-112" autocomplete="off"></div>
+              <div class="field"><label>Site *</label><input type="text" id="site" placeholder="e.g. 7" autocomplete="off"></div>
+              <div class="field"><label>Date *</label><input type="date" id="date"></div>
+              <div class="field"><label>Stuffing *</label>
+                <select id="palletized">
+                  <option value="PALLETIZED">Palletized</option>
+                  <option value="NON-PALLETIZED">Non-Palletized</option>
+                </select>
+              </div>
+              <div class="field"><label>Remarks</label><input type="text" id="remarks" placeholder="e.g. WMS-TRF-1062" autocomplete="off"></div>
+              <div class="field"><label>DBMS</label>
+                <div class="switch-field">
+                  <span class="sf-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-6.22-8.56"/><path d="M22 4L12 14.01l-3-3"/></svg>DBMS received</span>
+                  <label class="switch"><input type="checkbox" id="dbms"><span class="slider"></span></label>
+                </div>
+              </div>
+              <div class="field"><label>Time In (PKT)</label>
+                <div class="input-row"><input type="time" id="timeIn"><button type="button" class="btn btn-ghost btn-sm" data-action="now-in">Now</button></div>
+              </div>
+              <div class="field"><label>Time Out (PKT)</label>
+                <div class="input-row"><input type="time" id="timeOut"><button type="button" class="btn btn-ghost btn-sm" data-action="now-out">Now</button></div>
+              </div>
+            </div>
+            <div class="hint mt-4"><strong>Status rules:</strong> No Time In → IN TRANSIT • Time In only → PENDING OFFLOADING • Time In + Time Out → CLOSED<br><strong>Tip:</strong> Pick a record from the left panel to edit it, or click <strong>New</strong> to start fresh. Entering Time Out on a pending DR will open the close dialog.</div>
+            <div class="form-actions">
+              <button class="btn btn-primary" data-action="save-dr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save DR</button>
+              <button class="btn btn-outline" data-action="update-dr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Update / Close DR</button>
+              <button class="btn btn-ghost" data-action="clear-form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Clear Form</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IN TRANSIT -->
+      <section class="view" id="view-transit">
+        <div class="panel">
+          <div class="panel-head"><h3>Vehicles In Transit</h3><span class="count-pill" id="transitCount">0</span><span class="spacer"></span><span class="subtle-tag">Time In not yet recorded</span></div>
+          <div id="transitFilterSlot"></div>
+          <div class="table-wrap" id="transitTable"></div>
+        </div>
+      </section>
+
+      <!-- PENDING -->
+      <section class="view" id="view-pending">
+        <div class="panel">
+          <div class="panel-head"><h3>Pending Offloading</h3><span class="count-pill" id="pendingCount">0</span><span class="spacer"></span><span class="subtle-tag">Live waiting time · auto refresh</span></div>
+          <div id="pendingFilterSlot"></div>
+          <div class="table-wrap" id="pendingTable"></div>
+        </div>
+      </section>
+
+      <!-- CLOSED -->
+      <section class="view" id="view-closed">
+        <div class="panel">
+          <div class="panel-head"><h3>Closed DRs</h3><span class="count-pill" id="closedCount">0</span></div>
+          <div id="closedFilterSlot"></div>
+          <div class="table-wrap" id="closedTable"></div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="view" id="view-reports">
+        <div class="panel">
+          <div class="panel-head"><h3>Reporting &amp; Analytics</h3><span class="spacer"></span><span class="badge grey" id="rangeLabel">—</span></div>
+          <div class="preset-row">
+            <button class="chip active" data-preset="today">Today</button>
+            <button class="chip" data-preset="yesterday">Yesterday</button>
+            <button class="chip" data-preset="7">Last 7 Days</button>
+            <button class="chip" data-preset="30">Last 30 Days</button>
+            <button class="chip" data-preset="all">All DRs</button>
+            <button class="chip" data-preset="custom">Custom Range</button>
+            <div class="custom-range" id="customRange"><input type="date" id="rFrom"><span>to</span><input type="date" id="rTo"></div>
+          </div>
+          <div class="preset-row" style="margin-bottom:20px">
+            <button class="btn btn-primary btn-sm" data-action="export-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Export Excel (CSV)</button>
+            <button class="btn btn-outline btn-sm" data-action="export-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Export PDF</button>
+            <button class="btn btn-ghost btn-sm" data-action="print-report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print</button>
+          </div>
+          <div class="report-stats" id="reportStats"></div>
+        </div>
+        <div class="panel"><div class="panel-head"><h3>Daily Receiving Performance</h3></div><div class="table-wrap" id="dailyTable"></div></div>
+        <div class="panel"><div class="panel-head"><h3>Date-wise Vehicle Receiving History</h3></div><div class="table-wrap" id="historyTable"></div></div>
+      </section>
+
+      <!-- BACKUP -->
+      <section class="view" id="view-backup">
+        <div class="panel">
+          <div class="panel-head"><h3>Data Backup &amp; Restore</h3></div>
+          <div class="backup-grid">
+            <div class="backup-card">
+              <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> Export Backup</h4>
+              <p>Download all DR records as a JSON file. Can be restored on any machine.</p>
+              <button class="btn btn-primary btn-sm" data-action="export-json">Download JSON Backup</button>
+            </div>
+            <div class="backup-card">
+              <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> Restore From Backup</h4>
+              <p>Select a previously exported JSON file to restore records.</p>
+              <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+              <button class="btn btn-ghost btn-sm" data-action="import-json">Choose JSON File</button>
+            </div>
+            <div class="backup-card">
+              <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg> Clear All Data</h4>
+              <p>Permanently delete every DR record. Admin password required.</p>
+              <button class="btn btn-danger-outline btn-sm" data-action="clear-all">Delete All Records</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Bulk Import</h3>
+            <span class="spacer"></span>
+            <span class="subtle-tag">Paste TSV or upload .tsv / .csv / .txt</span>
+          </div>
+          <div class="hint" style="margin-bottom:12px">
+            Expected columns:<br>
+            <code>S.NO → PLAN ID → DR → VEHICLE → SITE → DATE → TIME IN → STATUS → REMARKS → STUFFING</code>
+            <br>Date accepts <code>DD-MM-YY</code>, <code>DD-MM-YYYY</code> or <code>YYYY-MM-DD</code>. Time accepts <code>3:55 PM</code> or <code>15:55</code>. A header row is optional.
+          </div>
+          <div class="field"><textarea id="bulkImportText" rows="9" placeholder="Paste your tab-separated rows here…"></textarea></div>
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center">
+            <button class="btn btn-primary btn-sm" data-action="bulk-preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
+            <button class="btn btn-outline btn-sm" data-action="bulk-import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Import Records</button>
+            <button class="btn btn-ghost btn-sm" data-action="bulk-upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Upload File</button>
+            <input type="file" id="bulkImportFile" accept=".tsv,.csv,.txt,text/plain" style="display:none">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer">
+              <input type="checkbox" id="bulkUpdateExisting"> Update existing DRs
+            </label>
+            <button class="btn btn-ghost btn-sm" data-action="bulk-clear" style="margin-left:auto">Clear</button>
+          </div>
+          <div id="bulkPreviewArea"></div>
+        </div>
+
+        <div class="panel"><div class="panel-head"><h3>Storage Summary</h3></div><div class="report-stats" id="backupStats"></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- CLOSE DR MODAL -->
+<div class="modal-backdrop" id="closeModal">
+  <div class="modal">
+    <h3>Close DR</h3>
+    <div class="sub">Enter completion time, receiving status and optional notes</div>
+    <div class="modal-info" id="modalInfo"></div>
+    <div class="field"><label>Time Out (PKT) *</label>
+      <div class="input-row"><input type="time" id="modalTimeOut"><button type="button" class="btn btn-ghost btn-sm" data-action="modal-now">Now</button></div>
+    </div>
+    <div class="field mt-4"><label>Discrepancy?</label>
+      <div class="toggle-row">
+        <label class="radio-pill"><input type="radio" name="disc" value="NO" checked> No</label>
+        <label class="radio-pill"><input type="radio" name="disc" value="YES"> Yes</label>
+      </div>
+    </div>
+    <div id="discDetailWrap" style="display:none;margin-top:14px"><div class="field"><label>Discrepancy Detail *</label><textarea id="modalDiscDetail" rows="3" placeholder="Describe the discrepancy…"></textarea></div></div>
+    <div id="receiveWrap" style="margin-top:14px"><div class="field"><label>Receive *</label>
+      <select id="modalReceive"><option value="RECEIVED">Received (Full)</option><option value="PARTIAL">Received (Partial)</option><option value="NOT RECEIVED">Not Received</option></select>
+    </div></div>
+    <div class="field mt-4"><label>WMS</label>
+      <div class="switch-field">
+        <span class="sf-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-6.22-8.56"/><path d="M22 4L12 14.01l-3-3"/></svg>WMS entry completed</span>
+        <label class="switch"><input type="checkbox" id="modalWMS"><span class="slider"></span></label>
+      </div>
+    </div>
+    <div class="hint" id="modalHint"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-action="modal-cancel">Cancel</button>
+      <button class="btn btn-primary" data-action="modal-save">Save &amp; Close DR</button>
+    </div>
+  </div>
+</div>
+
+<!-- TIME IN MODAL -->
+<div class="modal-backdrop" id="timeInModal">
+  <div class="modal" style="max-width:430px">
+    <h3>Record Time In</h3>
+    <div class="sub">Vehicle arrival at the receiving gate</div>
+    <div class="modal-info" id="timeInInfo"></div>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr">
+      <div class="field"><label>Date</label><input type="date" id="tiDate"></div>
+      <div class="field"><label>Time In (PKT) *</label>
+        <div class="input-row"><input type="time" id="tiTime"><button type="button" class="btn btn-ghost btn-sm" data-action="ti-now">Now</button></div>
+      </div>
+    </div>
+    <div class="hint" id="tiHint"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-action="ti-cancel">Cancel</button>
+      <button class="btn btn-primary" data-action="ti-save">Save Time In</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal" style="max-width:380px">
+    <h3>🔒 Password Required</h3>
+    <div class="sub" id="authAction">Authorize action</div>
+    <div class="field"><label>Admin Password</label><input type="password" id="authPassword" placeholder="Enter password" autocomplete="off"></div>
+    <div class="hint warn" id="authError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-action="auth-cancel">Cancel</button>
+      <button class="btn btn-primary" data-action="auth-submit">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ICONS
+   ============================================================ */
+const SVG_PATHS = {
+  truck:  '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+  clock:  '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  check:  '<circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/>',
+  checkSm:'<path d="M20 6L9 17l-5-5"/>',
+  file:   '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/>',
+  mapPin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>',
+  timer:  '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  alert:  '<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  x:      '<path d="M18 6L6 18M6 6l12 12"/>'
+};
+function ic(name, size = 16){
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SVG_PATHS[name] || ''}</svg>`;
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const STORAGE_KEY    = 'drTrackingSystem.v1';
+const PKT_OFFSET_MS  = 5 * 60 * 60 * 1000;
+const ADMIN_PASSWORD = '17477';
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+let records      = [];
+let currentView  = 'dashboard';
+let closingId    = null;
+let timeInId     = null;
+let editingId    = null;              // id of record currently loaded in the edit form
+let reportPreset = 'today';
+const authorizedEdits = new Set();
+let filters = { search:'', date:'', status:'', site:'', pallet:'', vehicle:'' };
+let reportRange = { from:'', to:'' };
+
+const $  = (s, c=document) => c.querySelector(s);
+const $$ = (s, c=document) => Array.from(c.querySelectorAll(s));
+const uid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const pad = n => String(n).padStart(2,'0');
+function esc(v){ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ============================================================
+   PKT UTILITIES
+   ============================================================ */
+const pktFormatter = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Karachi', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+function pktNow(){
+  const parts = {};
+  pktFormatter.formatToParts(new Date()).forEach(p => { parts[p.type] = p.value; });
+  let h = parts.hour === '24' ? '00' : parts.hour;
+  return { date:`${parts.year}-${parts.month}-${parts.day}`, time:`${h}:${parts.minute}`, timeSec:`${h}:${parts.minute}:${parts.second}` };
+}
+function pktToMs(dateStr, timeStr){
+  if(!dateStr) return null;
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const [hh,mm] = (timeStr || '00:00').split(':').map(Number);
+  return Date.UTC(y, m-1, d, hh||0, mm||0, 0) - PKT_OFFSET_MS;
+}
+function addDays(dateStr, n){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m-1, d) + n * 86400000);
+  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth()+1)}-${pad(t.getUTCDate())}`;
+}
+function formatDateDisplay(d){
+  if(!d) return '—';
+  const [y,m,dd] = d.split('-');
+  return `${dd} ${MONTHS[Number(m)-1] || ''} ${y}`;
+}
+function formatTimeDisplay(t){
+  if(!t) return '—';
+  const [h,m] = t.split(':').map(Number);
+  if(isNaN(h) || isNaN(m)) return t;
+  const period = h >= 12 ? 'PM' : 'AM';
+  const hour12 = h % 12 || 12;
+  return `${hour12}:${pad(m)} ${period}`;
+}
+function fmtDuration(ms){
+  if(ms === null || ms === undefined || isNaN(ms)) return '—';
+  if(ms < 0) ms = 0;
+  const tm = Math.floor(ms / 60000);
+  const d = Math.floor(tm / 1440), h = Math.floor((tm % 1440) / 60), m = tm % 60;
+  if(d > 0) return `${d}d ${h}h ${m}m`;
+  if(h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
+}
+
+/* ============================================================
+   DERIVED VALUES
+   ============================================================ */
+function getStatus(r){
+  if(!r.timeIn)  return 'IN TRANSIT';
+  if(!r.timeOut) return 'PENDING OFFLOADING';
+  return 'CLOSED';
+}
+function statusBadge(status){
+  const map = { 'IN TRANSIT':'transit', 'PENDING OFFLOADING':'pending', 'CLOSED':'closed' };
+  const icons = { 'IN TRANSIT':'truck', 'PENDING OFFLOADING':'clock', 'CLOSED':'check' };
+  return `<span class="badge ${map[status]}">${ic(icons[status],11)} ${status}</span>`;
+}
+function palletBadge(v){
+  if(v === 'NON-PALLETIZED') return `<span class="badge grey">NON-PALLETIZED</span>`;
+  return `<span class="badge blue">PALLETIZED</span>`;
+}
+function boolBadge(v){ return v === 'YES' ? `<span class="badge dark">${ic('checkSm',11)} YES</span>` : `<span class="badge grey">NO</span>`; }
+function wmsBadge(v){ return v === 'YES' ? `<span class="badge dark">${ic('checkSm',11)} DONE</span>` : `<span class="badge grey">—</span>`; }
+function discrepancyBadge(r){
+  if(r.discrepancy === 'YES'){
+    return `<span class="badge red" title="${esc(r.discrepancyDetail||'')}">${ic('alert',11)} YES</span>`;
+  }
+  if(r.discrepancy === 'NO') return `<span class="badge green">${ic('checkSm',11)} NO</span>`;
+  return `<span class="badge grey">—</span>`;
+}
+function receiveBadge(v){
+  if(v === 'RECEIVED')     return `<span class="badge dark">RECEIVED</span>`;
+  if(v === 'PARTIAL')      return `<span class="badge yellow">PARTIAL</span>`;
+  if(v === 'NOT RECEIVED') return `<span class="badge red">NOT RECEIVED</span>`;
+  return `<span class="badge grey">—</span>`;
+}
+function transitAgeMs(r){ const s = pktToMs(r.date,'00:00'); return s === null ? 0 : Math.max(0, Date.now()-s); }
+function pendingWaitMs(r){ const t = pktToMs(r.date, r.timeIn); return t === null ? 0 : Math.max(0, Date.now()-t); }
+function offloadMs(r){
+  if(!r.timeIn || !r.timeOut) return null;
+  const inMs = pktToMs(r.date, r.timeIn);
+  let outMs  = pktToMs(r.date, r.timeOut);
+  if(inMs === null || outMs === null) return null;
+  if(outMs < inMs) outMs += 86400000;
+  return outMs - inMs;
+}
+function agingBucket(ms){
+  const h = ms / 3600000;
+  if(h <= 2) return { cls:'green',  label:'0–2 Hrs' };
+  if(h <= 4) return { cls:'yellow', label:'2–4 Hrs' };
+  if(h <= 6) return { cls:'orange', label:'4–6 Hrs' };
+  return { cls:'red', label:'6+ Hrs' };
+}
+function agingBadge(ms){ const b = agingBucket(ms); return `<span class="badge ${b.cls}">${b.label}</span>`; }
+
+/* ============================================================
+   STORAGE
+   ============================================================ */
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    records = Array.isArray(parsed) ? parsed.filter(r => r && r.drNumber) : [];
+    records.forEach(r => {
+      if(!r.palletized) r.palletized = 'PALLETIZED';
+      if(!r.dbms)        r.dbms       = 'NO';
+      if(!r.wms)         r.wms        = 'NO';
+      if(!r.site)        r.site       = '';
+      if(!r.remarks)     r.remarks    = '';
+    });
+  }catch(e){ console.error('Load failed', e); records = []; }
+}
+function saveData(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+  catch(e){ toast('Storage error: '+e.message, 'error'); }
+}
+function commit(msg){
+  saveData();
+  renderActiveView();
+  updateFootCount();
+  if(msg) toast(msg);
+}
+function updateFootCount(){
+  const el = $('#footCount');
+  if(el) el.textContent = `${records.length} record${records.length === 1 ? '' : 's'} stored`;
+}
+
+/* ============================================================
+   REFRESH / REVALIDATE
+   ============================================================ */
+function validateAllRecords(){
+  const issues = [];
+  const seen = new Set();
+  records.forEach(r => {
+    if(!r.planId)         issues.push(`DR ${r.drNumber}: missing Plan ID`);
+    if(!r.vehicleNumber)  issues.push(`DR ${r.drNumber}: missing Vehicle`);
+    if(!r.date)           issues.push(`DR ${r.drNumber}: missing Date`);
+    if(r.timeOut && !r.timeIn) issues.push(`DR ${r.drNumber}: Time Out without Time In`);
+    const key = String(r.drNumber).toLowerCase();
+    if(seen.has(key)) issues.push(`DR ${r.drNumber}: duplicate DR number`);
+    seen.add(key);
+  });
+  return issues;
+}
+function refreshData(){
+  const icon = $('#refreshIcon');
+  if(icon){ icon.classList.add('spin'); setTimeout(() => icon.classList.remove('spin'), 700); }
+  loadData();
+  renderActiveView();
+  updateFootCount();
+  const issues = validateAllRecords();
+  if(issues.length){
+    toast(`Refreshed — ${records.length} record(s), ${issues.length} issue(s) found`, 'error');
+    console.warn('Data validation issues:', issues);
+  } else {
+    toast(`Refreshed — ${records.length} record(s) valid`, 'info');
+  }
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer = null;
+function toast(msg, type='success'){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type === 'success' ? '' : type);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, 3400);
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+let authResolve = null;
+function requirePassword(label){
+  return new Promise(resolve => {
+    authResolve = resolve;
+    $('#authAction').textContent = label;
+    $('#authPassword').value = '';
+    $('#authError').textContent = '';
+    $('#authModal').classList.add('show');
+    setTimeout(() => $('#authPassword').focus(), 60);
+  });
+}
+function finishAuth(ok){
+  $('#authModal').classList.remove('show');
+  const r = authResolve; authResolve = null;
+  if(r) r(ok);
+}
+function submitAuth(){
+  if($('#authPassword').value === ADMIN_PASSWORD) finishAuth(true);
+  else { $('#authError').textContent = 'Incorrect password. Try again.'; $('#authPassword').value = ''; $('#authPassword').focus(); }
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+const VIEW_META = {
+  dashboard:{ title:'Dashboard', sub:'Live overview of vehicle receiving' },
+  add:      { title:'Add / Edit DR', sub:'Browse existing records or create a new DR' },
+  transit:  { title:'In Transit', sub:'Vehicles without Time In — still on the way' },
+  pending:  { title:'Pending Offloading', sub:'Vehicles at receiving waiting to be offloaded' },
+  closed:   { title:'Closed DRs', sub:'Completed receiving records' },
+  reports:  { title:'Reports & Analytics', sub:'Performance insights and exports' },
+  backup:   { title:'Data Backup', sub:'Backup, restore and manage stored data' }
+};
+function navigate(view){
+  currentView = view;
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-'+view));
+  const meta = VIEW_META[view] || VIEW_META.dashboard;
+  $('#pageTitle').textContent = meta.title;
+  $('#pageSub').textContent   = meta.sub;
+
+  // Filter bar placement + status field visibility
+  const filterBar = $('#filterBar');
+  const statusField = $('#fStatusField');
+  if(filterBar){
+    if(view === 'transit' || view === 'pending' || view === 'closed'){
+      const slot = $('#'+view+'FilterSlot');
+      if(slot && filterBar.parentElement !== slot) slot.appendChild(filterBar);
+      filterBar.style.display = 'flex';
+      // Hide status in transit/pending (status is fixed there)
+      if(statusField) statusField.style.display = (view === 'closed') ? 'block' : 'none';
+      if(view !== 'closed'){ filters.status = ''; const sel = $('#fStatus'); if(sel) sel.value = ''; }
+    } else {
+      filterBar.style.display = 'none';
+    }
+  }
+
+  if(view === 'add'){ setDefaultDate(); renderEditList(); }
+  if(view === 'reports') renderReports();
+  if(view === 'backup') renderBackupStats();
+
+  renderActiveView();
+  closeSidebar();
+}
+function renderActiveView(){
+  if(currentView === 'dashboard')      renderDashboard();
+  else if(currentView === 'transit')   renderTransit();
+  else if(currentView === 'pending')   renderPending();
+  else if(currentView === 'closed')    renderClosed();
+  else if(currentView === 'reports')   renderReports();
+  else if(currentView === 'backup')    renderBackupStats();
+  else if(currentView === 'add')       renderEditList();
+}
+function openSidebar(){ $('#sidebar').classList.add('open'); $('#overlay').classList.add('show'); }
+function closeSidebar(){ $('#sidebar').classList.remove('open'); $('#overlay').classList.remove('show'); }
+
+/* ============================================================
+   FILTERS
+   ============================================================ */
+function matchesSearch(r){
+  const q = filters.search.trim().toLowerCase();
+  if(!q) return true;
+  return String(r.planId||'').toLowerCase().includes(q)
+      || String(r.drNumber||'').toLowerCase().includes(q)
+      || String(r.vehicleNumber||'').toLowerCase().includes(q);
+}
+function matchesFilters(r){
+  if(!matchesSearch(r)) return false;
+  if(filters.date && r.date !== filters.date) return false;
+  if(filters.site && !String(r.site||'').toLowerCase().includes(filters.site.toLowerCase())) return false;
+  if(filters.pallet && (r.palletized||'PALLETIZED') !== filters.pallet) return false;
+  if(filters.vehicle && !String(r.vehicleNumber||'').toLowerCase().includes(filters.vehicle.toLowerCase())) return false;
+  return true;
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard(){
+  const total = records.length;
+  const transit = records.filter(r => getStatus(r) === 'IN TRANSIT').length;
+  const pending = records.filter(r => getStatus(r) === 'PENDING OFFLOADING').length;
+  const closedRecs = records.filter(r => getStatus(r) === 'CLOSED');
+  const closed = closedRecs.length;
+  const durations = closedRecs.map(offloadMs).filter(v => v !== null);
+  const avg = durations.length ? durations.reduce((a,b)=>a+b,0)/durations.length : null;
+  const sites = new Set(records.map(r => r.site).filter(Boolean)).size;
+
+  const cards = [
+    { label:'Total DRs',            value: total,   sub:'All records',    icon:'file',   emphasis:true },
+    { label:'In Transit',           value: transit, sub:'No Time In',     icon:'truck'  },
+    { label:'Pending Offloading',   value: pending, sub:'At receiving',   icon:'clock'  },
+    { label:'Closed DRs',           value: closed,  sub:'Completed',      icon:'check'  },
+    { label:'Active Sites',         value: sites,   sub:'Distinct sites', icon:'mapPin' },
+    { label:'Avg Offloading',       value: avg === null ? '—' : fmtDuration(avg), sub:'Across closed', icon:'timer' }
+  ];
+  $('#dashCards').innerHTML = cards.map(c => `
+    <div class="card ${c.emphasis?'emphasis':''}">
+      <div class="c-icon">${ic(c.icon,16)}</div>
+      <div class="c-label">${c.label}</div>
+      <div class="c-value">${typeof c.value === 'number' ? c.value : esc(c.value)}</div>
+      <div class="c-sub">${c.sub}</div>
+    </div>`).join('');
+
+  const recent = [...records].sort((a,b) => String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,6);
+  if(!recent.length){
+    $('#recentTable').innerHTML = `<table><tbody><tr><td class="empty">No records yet — add your first DR or bulk import.</td></tr></tbody></table>`;
+    return;
+  }
+  $('#recentTable').innerHTML = `
+    <table><thead><tr>
+      <th>S.No</th><th>Plan ID</th><th>DR Number</th><th>Vehicle</th><th>Site</th>
+      <th>Date</th><th>Time In</th><th>Status</th>
+    </tr></thead><tbody>
+      ${recent.map((r,i) => `
+        <tr>
+          <td class="num">${i+1}</td>
+          <td>${esc(r.planId)}</td>
+          <td><strong>${esc(r.drNumber)}</strong></td>
+          <td>${esc(r.vehicleNumber)}</td>
+          <td>${esc(r.site||'—')}</td>
+          <td>${formatDateDisplay(r.date)}</td>
+          <td class="mono">${formatTimeDisplay(r.timeIn)}</td>
+          <td>${statusBadge(getStatus(r))}</td>
+        </tr>`).join('')}
+    </tbody></table>`;
+}
+
+/* ============================================================
+   EDIT LIST NAVIGATOR
+   ============================================================ */
+function renderEditList(){
+  const listEl = $('#editList');
+  if(!listEl) return;
+  // Clean up stale editingId
+  if(editingId && !records.find(r => r.id === editingId)){
+    editingId = null;
+  }
+  const q = ($('#editListSearch')?.value || '').toLowerCase().trim();
+  let list = records.slice();
+  if(q){
+    list = list.filter(r =>
+      String(r.planId||'').toLowerCase().includes(q) ||
+      String(r.drNumber||'').toLowerCase().includes(q)
+    );
+  }
+  list.sort((a,b) => String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+
+  $('#editListCount').textContent = list.length;
+
+  if(!list.length){
+    listEl.innerHTML = `<div class="empty-list">${q ? 'No records match your search' : 'No records yet'}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = list.map(r => {
+    const st = getStatus(r);
+    const stCls = { 'IN TRANSIT':'transit', 'PENDING OFFLOADING':'pending', 'CLOSED':'closed' }[st];
+    return `<div class="edit-item ${editingId === r.id ? 'active' : ''}" data-edit-id="${r.id}">
+      <div class="ei-top">
+        <strong>${esc(r.drNumber)}</strong>
+        <span class="badge ${stCls}" style="font-size:9px;padding:2px 7px">${st}</span>
+      </div>
+      <div class="ei-sub">Plan ${esc(r.planId||'—')} · ${esc(r.vehicleNumber||'—')} · Site ${esc(r.site||'—')}</div>
+      <div class="ei-sub">${formatDateDisplay(r.date)}${r.timeIn ? ' · '+formatTimeDisplay(r.timeIn) : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+async function selectRecordForEdit(id){
+  const r = records.find(x => x.id === id);
+  if(!r) return;
+  if(!authorizedEdits.has(r.id)){
+    const ok = await requirePassword(`Load DR ${r.drNumber} for editing`);
+    if(!ok) return;
+    authorizedEdits.add(r.id);
+  }
+  editingId = r.id;
+  fillForm(r);
+  renderEditList();
+  if(window.innerWidth <= 1000){
+    const panel = $('.add-form-panel');
+    if(panel) panel.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+/* ============================================================
+   IN TRANSIT
+   ============================================================ */
+function renderTransit(){
+  const list = records.filter(r => getStatus(r)==='IN TRANSIT')
+    .filter(matchesFilters)
+    .sort((a,b)=> String(a.date).localeCompare(String(b.date)));
+  $('#transitCount').textContent = list.length;
+  if(!list.length){
+    $('#transitTable').innerHTML = `<table><tbody><tr><td class="empty" colspan="11">No vehicles currently in transit.</td></tr></tbody></table>`;
+    return;
+  }
+  $('#transitTable').innerHTML = `
+    <table><thead><tr>
+      <th>S.No</th><th>Plan ID</th><th>DR Number</th><th>Vehicle</th><th>Site</th>
+      <th>Date</th><th>Stuffing</th><th>Remarks</th><th>Status</th><th>Aging</th><th>Action</th>
+    </tr></thead><tbody>
+      ${list.map((r,i) => `
+        <tr>
+          <td class="num">${i+1}</td>
+          <td>${esc(r.planId)}</td>
+          <td><strong>${esc(r.drNumber)}</strong></td>
+          <td>${esc(r.vehicleNumber)}</td>
+          <td>${esc(r.site||'—')}</td>
+          <td>${formatDateDisplay(r.date)}</td>
+          <td>${palletBadge(r.palletized)}</td>
+          <td>${esc(r.remarks||'—')}</td>
+          <td>${statusBadge('IN TRANSIT')}</td>
+          <td class="mono" data-live="transit" data-date="${r.date}">${fmtDuration(transitAgeMs(r))}</td>
+          <td><div class="tbl-actions">
+            <button class="btn btn-primary btn-xs" data-action="set-timein" data-id="${r.id}">${ic('clock',12)} Time In</button>
+            <button class="btn btn-ghost btn-xs btn-icon" data-action="delete-dr" data-id="${r.id}" title="Delete">${ic('x',12)}</button>
+          </div></td>
+        </tr>`).join('')}
+    </tbody></table>`;
+}
+
+/* ============================================================
+   PENDING
+   ============================================================ */
+function renderPending(){
+  const list = records.filter(r => getStatus(r)==='PENDING OFFLOADING')
+    .filter(matchesFilters)
+    .sort((a,b)=> pktToMs(a.date,a.timeIn)-pktToMs(b.date,b.timeIn));
+  $('#pendingCount').textContent = list.length;
+  if(!list.length){
+    $('#pendingTable').innerHTML = `<table><tbody><tr><td class="empty" colspan="12">No vehicles pending offloading.</td></tr></tbody></table>`;
+    return;
+  }
+  $('#pendingTable').innerHTML = `
+    <table><thead><tr>
+      <th>S.No</th><th>Plan ID</th><th>DR Number</th><th>Vehicle</th><th>Site</th>
+      <th>Date</th><th>Time In</th><th>Stuffing</th><th>Remarks</th>
+      <th>Waiting</th><th>Aging</th><th>Action</th>
+    </tr></thead><tbody>
+      ${list.map((r,i) => {
+        const w = pendingWaitMs(r);
+        return `<tr>
+          <td class="num">${i+1}</td>
+          <td>${esc(r.planId)}</td>
+          <td><strong>${esc(r.drNumber)}</strong></td>
+          <td>${esc(r.vehicleNumber)}</td>
+          <td>${esc(r.site||'—')}</td>
+          <td>${formatDateDisplay(r.date)}</td>
+          <td class="mono">${formatTimeDisplay(r.timeIn)}</td>
+          <td>${palletBadge(r.palletized)}</td>
+          <td>${esc(r.remarks||'—')}</td>
+          <td class="mono" data-live="pending" data-date="${r.date}" data-timein="${r.timeIn}">${fmtDuration(w)}</td>
+          <td data-live="aging" data-date="${r.date}" data-timein="${r.timeIn}">${agingBadge(w)}</td>
+          <td><div class="tbl-actions">
+            <button class="btn btn-primary btn-xs" data-action="close-dr" data-id="${r.id}">${ic('checkSm',12)} Close</button>
+            <button class="btn btn-ghost btn-xs btn-icon" data-action="delete-dr" data-id="${r.id}" title="Delete">${ic('x',12)}</button>
+          </div></td>
+        </tr>`;
+      }).join('')}
+    </tbody></table>`;
+}
+
+/* ============================================================
+   CLOSED
+   ============================================================ */
+function renderClosed(){
+  const list = records.filter(r => getStatus(r)==='CLOSED')
+    .filter(matchesFilters)
+    .filter(r => !filters.status || filters.status === 'CLOSED')
+    .sort((a,b)=> pktToMs(b.date,b.timeOut)-pktToMs(a.date,a.timeOut));
+  $('#closedCount').textContent = list.length;
+  if(!list.length){
+    $('#closedTable').innerHTML = `<table><tbody><tr><td class="empty" colspan="15">No closed DRs yet.</td></tr></tbody></table>`;
+    return;
+  }
+  $('#closedTable').innerHTML = `
+    <table><thead><tr>
+      <th>S.No</th><th>Plan ID</th><th>DR Number</th><th>Vehicle</th><th>Site</th>
+      <th>Date</th><th>In</th><th>Out</th><th>Duration</th>
+      <th>Stuffing</th><th>Remarks</th><th>DBMS</th><th>WMS</th><th>Disc.</th><th>Receive</th><th>Status</th><th></th>
+    </tr></thead><tbody>
+      ${list.map((r,i) => `
+        <tr>
+          <td class="num">${i+1}</td>
+          <td>${esc(r.planId)}</td>
+          <td><strong>${esc(r.drNumber)}</strong></td>
+          <td>${esc(r.vehicleNumber)}</td>
+          <td>${esc(r.site||'—')}</td>
+          <td>${formatDateDisplay(r.date)}</td>
+          <td class="mono">${formatTimeDisplay(r.timeIn)}</td>
+          <td class="mono">${formatTimeDisplay(r.timeOut)}</td>
+          <td class="mono">${fmtDuration(offloadMs(r))}</td>
+          <td>${palletBadge(r.palletized)}</td>
+          <td>${esc(r.remarks||'—')}</td>
+          <td>${boolBadge(r.dbms)}</td>
+          <td>${wmsBadge(r.wms)}</td>
+          <td>${discrepancyBadge(r)}</td>
+          <td>${receiveBadge(r.receive)}</td>
+          <td>${statusBadge('CLOSED')}</td>
+          <td><button class="btn btn-ghost btn-xs btn-icon" data-action="delete-dr" data-id="${r.id}" title="Delete">${ic('x',12)}</button></td>
+        </tr>`).join('')}
+    </tbody></table>`;
+}
+
+/* ============================================================
+   LIVE TICK
+   ============================================================ */
+function updateLiveCells(){
+  const now = Date.now();
+  $$('[data-live]').forEach(el => {
+    const k = el.dataset.live;
+    if(k === 'transit'){
+      const s = pktToMs(el.dataset.date,'00:00');
+      el.textContent = fmtDuration(s === null ? 0 : Math.max(0, now-s));
+    } else if(k === 'pending'){
+      const s = pktToMs(el.dataset.date, el.dataset.timein);
+      el.textContent = fmtDuration(s === null ? 0 : Math.max(0, now-s));
+    } else if(k === 'aging'){
+      const s = pktToMs(el.dataset.date, el.dataset.timein);
+      el.innerHTML = agingBadge(s === null ? 0 : Math.max(0, now-s));
+    }
+  });
+}
+function updateClock(){
+  const n = pktNow();
+  const c = $('#clock');
+  if(c) c.innerHTML = `${ic('clock',13)}<span>${formatDateDisplay(n.date)} · ${n.timeSec} PKT</span>`;
+}
+
+/* ============================================================
+   FORM
+   ============================================================ */
+function setDefaultDate(){ const d = $('#date'); if(d && !d.value) d.value = pktNow().date; }
+function readForm(){
+  return {
+    planId:        $('#planId').value.trim(),
+    drNumber:      $('#drNumber').value.trim(),
+    vehicleNumber: $('#vehicleNumber').value.trim(),
+    site:          $('#site').value.trim(),
+    date:          $('#date').value,
+    palletized:    $('#palletized').value || 'PALLETIZED',
+    remarks:       $('#remarks').value.trim(),
+    dbms:          $('#dbms').checked ? 'YES' : 'NO',
+    timeIn:        $('#timeIn').value,
+    timeOut:       $('#timeOut').value
+  };
+}
+function fillForm(r){
+  $('#planId').value        = r.planId || '';
+  $('#drNumber').value      = r.drNumber || '';
+  $('#vehicleNumber').value = r.vehicleNumber || '';
+  $('#site').value          = r.site || '';
+  $('#date').value          = r.date || pktNow().date;
+  $('#palletized').value    = r.palletized || 'PALLETIZED';
+  $('#remarks').value       = r.remarks || '';
+  $('#dbms').checked        = r.dbms === 'YES';
+  $('#timeIn').value        = r.timeIn || '';
+  $('#timeOut').value       = r.timeOut || '';
+  $('#formTitle').textContent = 'Editing DR ' + r.drNumber;
+  $('#formModeBadge').textContent = 'EDITING';
+  $('#formModeBadge').className = 'badge pending';
+}
+function clearForm(){
+  editingId = null;
+  ['planId','drNumber','vehicleNumber','site','remarks','timeIn','timeOut'].forEach(id => $('#'+id).value = '');
+  $('#date').value = pktNow().date;
+  $('#palletized').value = 'PALLETIZED';
+  $('#dbms').checked = false;
+  $('#formTitle').textContent = 'New DR Entry';
+  $('#formModeBadge').textContent = 'NEW RECORD';
+  $('#formModeBadge').className = 'badge grey';
+  renderEditList();
+  setTimeout(() => $('#planId').focus(), 30);
+}
+function validateForm(data){
+  if(!data.planId || !data.drNumber || !data.vehicleNumber || !data.date){
+    toast('Plan ID, DR Number, Vehicle Number and Date are required', 'error');
+    return false;
+  }
+  if(data.timeOut && !data.timeIn){
+    toast('Time In is required before entering Time Out', 'error');
+    return false;
+  }
+  return true;
+}
+
+/* ---------- Unified save (create / update) ---------- */
+async function handleSave(){
+  const data = readForm();
+  if(!validateForm(data)) return;
+
+  // Determine target record
+  let rec = editingId ? records.find(x => x.id === editingId) : null;
+  if(!rec){
+    rec = records.find(r => r.drNumber.toLowerCase() === data.drNumber.toLowerCase());
+  }
+
+  if(rec){
+    // --- Update existing ---
+    if(!authorizedEdits.has(rec.id)){
+      const ok = await requirePassword(`Update DR ${rec.drNumber}`);
+      if(!ok) return;
+      authorizedEdits.add(rec.id);
+    }
+    // Check duplicate DR number if changed
+    if(data.drNumber.toLowerCase() !== rec.drNumber.toLowerCase()){
+      const dup = records.find(x => x.id !== rec.id && x.drNumber.toLowerCase() === data.drNumber.toLowerCase());
+      if(dup){ toast(`DR Number "${data.drNumber}" already exists on another record`, 'error'); return; }
+    }
+    // Route to close modal when adding a Time Out to a pending record
+    if(data.timeOut && !rec.timeOut){
+      Object.assign(rec, {
+        planId: data.planId, drNumber: data.drNumber, vehicleNumber: data.vehicleNumber,
+        site: data.site, date: data.date, palletized: data.palletized,
+        remarks: data.remarks, dbms: data.dbms, timeIn: data.timeIn,
+        updatedAt: new Date().toISOString()
+      });
+      saveData();
+      openCloseModal(rec.id, data.timeOut);
+      return;
+    }
+    // Preserve existing Time Out if form is empty
+    if(rec.timeOut && !data.timeOut) data.timeOut = rec.timeOut;
+    Object.assign(rec, data, { updatedAt: new Date().toISOString() });
+    commit(`DR ${rec.drNumber} updated`);
+  } else {
+    // --- Create new ---
+    records.push({
+      id: uid(), ...data,
+      discrepancy:'', discrepancyDetail:'', receive:'', wms:'NO',
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+    });
+    commit(`DR ${data.drNumber} saved`);
+  }
+
+  editingId = null;
+  clearForm();
+  renderEditList();
+}
+
+/* Update / Close button — same behavior, kept for UX */
+async function handleUpdate(){
+  return handleSave();
+}
+
+/* ============================================================
+   TIME IN MODAL
+   ============================================================ */
+function openTimeInModal(id){
+  const r = records.find(x => x.id === id);
+  if(!r) return;
+  if(r.timeIn){ toast('Time In already recorded', 'info'); return; }
+  timeInId = id;
+  $('#timeInInfo').innerHTML = `
+    <div class="row"><span>Plan ID</span><span>${esc(r.planId)}</span></div>
+    <div class="row"><span>DR Number</span><span>${esc(r.drNumber)}</span></div>
+    <div class="row"><span>Vehicle</span><span>${esc(r.vehicleNumber)}</span></div>
+    <div class="row"><span>Site</span><span>${esc(r.site||'—')}</span></div>
+    <div class="row"><span>Stuffing</span><span>${esc(r.palletized||'PALLETIZED')}</span></div>
+  `;
+  $('#tiDate').value = r.date || pktNow().date;
+  $('#tiTime').value = pktNow().time;
+  $('#tiHint').textContent = '';
+  $('#tiHint').className = 'hint';
+  $('#timeInModal').classList.add('show');
+  setTimeout(() => $('#tiTime').focus(), 60);
+}
+function closeTimeInModal(){ $('#timeInModal').classList.remove('show'); timeInId = null; }
+function saveTimeIn(){
+  const r = records.find(x => x.id === timeInId);
+  if(!r){ closeTimeInModal(); return; }
+  const d = $('#tiDate').value, t = $('#tiTime').value;
+  if(!t){ $('#tiHint').textContent = 'Please enter a valid Time In.'; $('#tiHint').className = 'hint warn'; return; }
+  if(!d){ $('#tiHint').textContent = 'Please select a date.'; $('#tiHint').className = 'hint warn'; return; }
+  r.date = d; r.timeIn = t; r.updatedAt = new Date().toISOString();
+  closeTimeInModal();
+  commit(`Time In recorded for ${r.drNumber} — now PENDING OFFLOADING`);
+}
+
+/* ============================================================
+   CLOSE DR MODAL
+   ============================================================ */
+function setDiscrepancy(v){
+  $$('input[name="disc"]').forEach(i => { i.checked = (i.value === v); });
+  $('#discDetailWrap').style.display = (v === 'YES') ? 'block' : 'none';
+  $('#receiveWrap').style.display    = (v === 'YES') ? 'none'  : 'block';
+}
+function currentDiscrepancy(){
+  const c = $$('input[name="disc"]').find(i => i.checked);
+  return c ? c.value : 'NO';
+}
+function openCloseModal(id, prefillTimeOut){
+  const r = records.find(x => x.id === id);
+  if(!r) return;
+  if(!r.timeIn){ toast('Cannot close a DR without Time In', 'error'); return; }
+  if(r.timeOut){ toast('This DR is already closed', 'info'); return; }
+  closingId = id;
+  $('#modalInfo').innerHTML = `
+    <div class="row"><span>Plan ID</span><span>${esc(r.planId)}</span></div>
+    <div class="row"><span>DR Number</span><span>${esc(r.drNumber)}</span></div>
+    <div class="row"><span>Vehicle</span><span>${esc(r.vehicleNumber)}</span></div>
+    <div class="row"><span>Site</span><span>${esc(r.site||'—')}</span></div>
+    <div class="row"><span>Date</span><span>${formatDateDisplay(r.date)}</span></div>
+    <div class="row"><span>Time In</span><span>${formatTimeDisplay(r.timeIn)}</span></div>
+    <div class="row"><span>Stuffing</span><span>${esc(r.palletized||'PALLETIZED')}</span></div>
+    <div class="row"><span>Remarks</span><span>${esc(r.remarks||'—')}</span></div>
+  `;
+  $('#modalTimeOut').value    = prefillTimeOut || pktNow().time;
+  $('#modalDiscDetail').value = '';
+  $('#modalReceive').value    = 'RECEIVED';
+  $('#modalWMS').checked      = false;
+  $('#modalHint').textContent = '';
+  $('#modalHint').className   = 'hint';
+  setDiscrepancy('NO');
+  $('#closeModal').classList.add('show');
+  setTimeout(() => $('#modalTimeOut').focus(), 60);
+}
+function closeModal(){ $('#closeModal').classList.remove('show'); closingId = null; }
+function saveClose(){
+  const r = records.find(x => x.id === closingId);
+  if(!r){ closeModal(); return; }
+  const t = $('#modalTimeOut').value;
+  const disc = currentDiscrepancy();
+  const detail = $('#modalDiscDetail').value.trim();
+  const recv = $('#modalReceive').value;
+  const wms = $('#modalWMS').checked ? 'YES' : 'NO';
+  if(!t){ $('#modalHint').textContent = 'Please enter a valid Time Out.'; $('#modalHint').className = 'hint warn'; return; }
+  if(disc === 'YES' && !detail){ $('#modalHint').textContent = 'Discrepancy detail is required.'; $('#modalHint').className = 'hint warn'; return; }
+  if(disc === 'NO' && !recv){ $('#modalHint').textContent = 'Please select a receive status.'; $('#modalHint').className = 'hint warn'; return; }
+  r.timeOut = t;
+  r.discrepancy = disc;
+  r.discrepancyDetail = (disc === 'YES') ? detail : '';
+  r.receive = (disc === 'YES') ? '' : recv;
+  r.wms = wms;
+  r.closedAt = new Date().toISOString();
+  r.updatedAt = new Date().toISOString();
+  const dur = offloadMs(r);
+  const discMsg = (disc === 'YES') ? ' · Discrepancy' : ` · ${recv}`;
+  const wmsMsg  = (wms === 'YES') ? ' · WMS done' : '';
+  closeModal();
+  commit(`DR ${r.drNumber} closed · ${fmtDuration(dur)}${discMsg}${wmsMsg}`);
+}
+
+/* ============================================================
+   DELETE
+   ============================================================ */
+async function deleteRecord(id){
+  const r = records.find(x => x.id === id);
+  if(!r) return;
+  const ok = await requirePassword(`Delete DR ${r.drNumber}`);
+  if(!ok) return;
+  if(!confirm(`Delete DR "${r.drNumber}" (${r.vehicleNumber})?\n\nThis cannot be undone.`)) return;
+  records = records.filter(x => x.id !== id);
+  authorizedEdits.delete(id);
+  if(editingId === id){ editingId = null; clearForm(); }
+  commit(`DR ${r.drNumber} deleted`);
+}
+
+/* ============================================================
+   BULK IMPORT
+   ============================================================ */
+function parseImportDate(str){
+  if(!str) return '';
+  str = String(str).trim();
+  let m;
+  if((m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  if((m = str.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/))){
+    let y = m[3].length === 2 ? '20'+m[3] : m[3];
+    return `${y}-${pad(m[2])}-${pad(m[1])}`;
+  }
+  return '';
+}
+function parseImportTime(str){
+  if(!str) return '';
+  str = String(str).trim().toUpperCase().replace(/\s+/g,' ');
+  let m;
+  if((m = str.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/))){
+    let h = parseInt(m[1]);
+    const min = m[2], ampm = m[3];
+    if(ampm === 'PM' && h !== 12) h += 12;
+    if(ampm === 'AM' && h === 12) h = 0;
+    return `${pad(h)}:${min}`;
+  }
+  if((m = str.match(/^(\d{1,2}):(\d{2})$/))) return `${pad(m[1])}:${m[2]}`;
+  return '';
+}
+function parseImportStuffing(str){
+  if(!str) return 'PALLETIZED';
+  const s = String(str).trim().toUpperCase();
+  if(s.includes('NON')) return 'NON-PALLETIZED';
+  return 'PALLETIZED';
+}
+function parseBulkText(text){
+  if(!text || !text.trim()) throw new Error('No data provided');
+  const lines = text.replace(/\r/g,'').split('\n').filter(l => l.trim());
+  if(!lines.length) throw new Error('No data rows found');
+  const firstCols = lines[0].split('\t').map(c => c.trim().toUpperCase());
+  const headerRe = /^(S\.?\s*NO\.?|PLAN|DR|VEHICLE|SITE|DATE|TIME\s*IN|STATUS|REMARKS|STUFFING|SERIAL)$/;
+  const hasHeader = firstCols.some(c => headerRe.test(c));
+  const dataLines = hasHeader ? lines.slice(1) : lines;
+  const parsed = [], errors = [];
+  dataLines.forEach((line, idx) => {
+    const rowNum = idx + (hasHeader ? 2 : 1);
+    const cols = line.split('\t').map(c => c.trim());
+    while(cols.length < 10) cols.push('');
+    const [sno, planId, drNumber, vehicle, site, rawDate, rawTimeIn, rawStatus, remarks, stuffing] = cols;
+    if(!drNumber){ errors.push(`Row ${rowNum}: missing DR number`); return; }
+    const date = parseImportDate(rawDate);
+    if(!date){ errors.push(`Row ${rowNum}: invalid date "${rawDate}"`); return; }
+    const timeIn = parseImportTime(rawTimeIn);
+    if(rawTimeIn && !timeIn) errors.push(`Row ${rowNum}: time "${rawTimeIn}" not parsed — treating as IN TRANSIT`);
+    parsed.push({
+      _row: rowNum,
+      planId: planId || '',
+      drNumber,
+      vehicleNumber: vehicle || '',
+      site: site || '',
+      date,
+      palletized: parseImportStuffing(stuffing),
+      remarks: remarks || '',
+      timeIn: timeIn || ''
+    });
+  });
+  return { parsed, errors, headerDetected: hasHeader, totalRows: dataLines.length };
+}
+let bulkPreview = null;
+function bulkPreviewNow(){
+  const text = $('#bulkImportText').value;
+  if(!text.trim()){ toast('Paste or upload some data first', 'error'); return; }
+  try{
+    const result = parseBulkText(text);
+    bulkPreview = result;
+    renderBulkPreview(result);
+    toast(`Parsed ${result.parsed.length} row(s) — review then click Import`, 'info');
+  }catch(e){
+    toast('Parse error: ' + e.message, 'error');
+    $('#bulkPreviewArea').innerHTML = '';
+    bulkPreview = null;
+  }
+}
+function renderBulkPreview(result){
+  const el = $('#bulkPreviewArea');
+  const known = new Set(records.map(r => r.drNumber.toLowerCase()));
+  const dupes = result.parsed.filter(r => known.has(r.drNumber.toLowerCase())).length;
+  const updateExisting = $('#bulkUpdateExisting').checked;
+  let html = `<div class="import-preview">
+    <div class="ip-head">
+      <strong>Preview</strong>
+      <span class="tag ok">${result.parsed.length} valid</span>
+      ${result.errors.length ? `<span class="tag err">${result.errors.length} error(s)</span>` : ''}
+      ${dupes ? `<span class="tag warn">${dupes} duplicate${dupes>1?'s':''}</span>` : ''}
+      ${result.headerDetected ? `<span class="tag">header skipped</span>` : ''}
+      <span style="margin-left:auto;font-size:11px;color:var(--muted);font-weight:500">${updateExisting ? 'Mode: UPDATE existing' : 'Mode: SKIP duplicates'}</span>
+    </div>`;
+  if(result.parsed.length){
+    html += `<div class="ip-body"><table>
+      <thead><tr>
+        <th>#</th><th>Plan ID</th><th>DR</th><th>Vehicle</th><th>Site</th>
+        <th>Date</th><th>Time In</th><th>Status</th><th>Remarks</th><th>Stuffing</th>
+      </tr></thead><tbody>
+        ${result.parsed.slice(0, 200).map((r,i) => {
+          const st = !r.timeIn ? 'IN TRANSIT' : 'PENDING OFFLOADING';
+          const dup = known.has(r.drNumber.toLowerCase());
+          return `<tr style="${dup?'background:#fff7ed':''}">
+            <td class="num">${i+1}</td>
+            <td>${esc(r.planId)}</td>
+            <td><strong>${esc(r.drNumber)}</strong>${dup?' <span class="badge orange" style="font-size:9px">EXISTS</span>':''}</td>
+            <td>${esc(r.vehicleNumber)}</td>
+            <td>${esc(r.site||'—')}</td>
+            <td>${formatDateDisplay(r.date)}</td>
+            <td class="mono">${r.timeIn ? formatTimeDisplay(r.timeIn) : '—'}</td>
+            <td>${statusBadge(st)}</td>
+            <td>${esc(r.remarks||'—')}</td>
+            <td>${palletBadge(r.palletized)}</td>
+          </tr>`;
+        }).join('')}
+      </tbody></table>`;
+    if(result.parsed.length > 200) html += `<div style="padding:8px;text-align:center;font-size:11px;color:var(--muted)">…${result.parsed.length-200} more rows not shown</div>`;
+    html += `</div>`;
+  }
+  if(result.errors.length){
+    html += `<div class="import-errors">${result.errors.slice(0,20).map(e => `<div>⚠ ${esc(e)}</div>`).join('')}${result.errors.length>20?`<div>…${result.errors.length-20} more</div>`:''}</div>`;
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+function bulkImportNow(){
+  if(!bulkPreview){ bulkPreviewNow(); if(!bulkPreview) return; }
+  const updateExisting = $('#bulkUpdateExisting').checked;
+  const known = new Map(records.map(r => [r.drNumber.toLowerCase(), r]));
+  let added = 0, updated = 0, skipped = 0;
+  bulkPreview.parsed.forEach(row => {
+    const key = row.drNumber.toLowerCase();
+    if(known.has(key)){
+      if(updateExisting){
+        const existing = known.get(key);
+        existing.planId        = row.planId        || existing.planId;
+        existing.vehicleNumber = row.vehicleNumber || existing.vehicleNumber;
+        existing.site          = row.site          || existing.site;
+        existing.date          = row.date          || existing.date;
+        existing.palletized    = row.palletized    || existing.palletized;
+        existing.remarks       = row.remarks       || existing.remarks;
+        existing.timeIn        = row.timeIn        || existing.timeIn;
+        existing.updatedAt     = new Date().toISOString();
+        updated++;
+      } else skipped++;
+    } else {
+      records.push({
+        id: uid(),
+        planId: row.planId, drNumber: row.drNumber, vehicleNumber: row.vehicleNumber,
+        site: row.site, date: row.date, palletized: row.palletized, remarks: row.remarks,
+        timeIn: row.timeIn, timeOut: '', dbms:'NO', wms:'NO',
+        discrepancy:'', discrepancyDetail:'', receive:'',
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+      });
+      known.set(key, records[records.length-1]);
+      added++;
+    }
+  });
+  commit(`Import complete — ${added} added, ${updated} updated, ${skipped} skipped`);
+  $('#bulkImportText').value = '';
+  $('#bulkPreviewArea').innerHTML = '';
+  bulkPreview = null;
+}
+function bulkClear(){
+  $('#bulkImportText').value = '';
+  $('#bulkPreviewArea').innerHTML = '';
+  bulkPreview = null;
+  toast('Import panel cleared', 'info');
+}
+
+/* ============================================================
+   REPORTS
+   ============================================================ */
+function setPreset(preset){
+  reportPreset = preset;
+  const today = pktNow().date;
+  $$('.chip[data-preset]').forEach(c => c.classList.toggle('active', c.dataset.preset === preset));
+  $('#customRange').classList.toggle('show', preset === 'custom');
+  if(preset === 'today')          reportRange = { from: today, to: today };
+  else if(preset === 'yesterday'){ const y = addDays(today,-1); reportRange = { from: y, to: y }; }
+  else if(preset === '7')         reportRange = { from: addDays(today,-6),  to: today };
+  else if(preset === '30')        reportRange = { from: addDays(today,-29), to: today };
+  else if(preset === 'all')       reportRange = { from: '', to: '' };
+  else if(preset === 'custom'){
+    reportRange = { from: $('#rFrom').value || addDays(today,-6), to: $('#rTo').value || today };
+    $('#rFrom').value = reportRange.from; $('#rTo').value = reportRange.to;
+  }
+  renderReports();
+}
+function getReportRecords(){
+  return records.filter(r => {
+    if(reportRange.from && r.date < reportRange.from) return false;
+    if(reportRange.to   && r.date > reportRange.to)   return false;
+    return matchesSearch(r);
+  });
+}
+function computeReportStats(rows){
+  const transit = rows.filter(r => getStatus(r)==='IN TRANSIT');
+  const pending = rows.filter(r => getStatus(r)==='PENDING OFFLOADING');
+  const closed  = rows.filter(r => getStatus(r)==='CLOSED');
+  const durations = closed.map(offloadMs).filter(v => v !== null);
+  const avg = durations.length ? durations.reduce((a,b)=>a+b,0)/durations.length : null;
+  const max = durations.length ? Math.max(...durations) : null;
+  const now = Date.now();
+  const over4 = pending.filter(r => { const s = pktToMs(r.date, r.timeIn); return s !== null && (now-s) > 4*3600000; }).length;
+  const over6 = pending.filter(r => { const s = pktToMs(r.date, r.timeIn); return s !== null && (now-s) > 6*3600000; }).length;
+  const palletized    = rows.filter(r => (r.palletized||'PALLETIZED')==='PALLETIZED').length;
+  const nonPalletized = rows.filter(r => r.palletized === 'NON-PALLETIZED').length;
+  const discrepancies = rows.filter(r => r.discrepancy === 'YES').length;
+  const dbmsCount     = rows.filter(r => r.dbms === 'YES').length;
+  const wmsCount      = rows.filter(r => r.wms === 'YES').length;
+  const sites         = new Set(rows.map(r => r.site).filter(Boolean)).size;
+  return { total: rows.length, transit: transit.length, pending: pending.length, closed: closed.length,
+           avg, max, over4, over6, palletized, nonPalletized, discrepancies, dbmsCount, wmsCount, sites };
+}
+function renderReports(){
+  // Default range only when not in "All DRs" mode
+  if(reportPreset !== 'all' && !reportRange.from && !reportRange.to){
+    reportRange = { from: pktNow().date, to: pktNow().date };
+  }
+  const rows  = getReportRecords();
+  const stats = computeReportStats(rows);
+  $('#rangeLabel').textContent = reportPreset === 'all'
+    ? `All records (${rows.length})`
+    : `${formatDateDisplay(reportRange.from)} → ${formatDateDisplay(reportRange.to)}`;
+
+  const cards = [
+    { l:'Total DRs Received',      v: stats.total },
+    { l:'Vehicles In Transit',     v: stats.transit },
+    { l:'Pending Offloading',      v: stats.pending },
+    { l:'Closed DRs',              v: stats.closed },
+    { l:'Avg Offloading Duration', v: stats.avg === null ? '—' : fmtDuration(stats.avg) },
+    { l:'Max Offloading Duration', v: stats.max === null ? '—' : fmtDuration(stats.max) },
+    { l:'Pending > 4 Hours',       v: stats.over4 },
+    { l:'Pending > 6 Hours',       v: stats.over6 },
+    { l:'Palletized DRs',          v: stats.palletized },
+    { l:'Non-Palletized DRs',      v: stats.nonPalletized },
+    { l:'DBMS Received',           v: stats.dbmsCount },
+    { l:'WMS Completed',           v: stats.wmsCount },
+    { l:'Discrepancies',           v: stats.discrepancies },
+    { l:'Distinct Sites',          v: stats.sites }
+  ];
+  $('#reportStats').innerHTML = cards.map(s => `
+    <div class="rstat"><div class="l">${s.l}</div><div class="v">${typeof s.v === 'number' ? s.v : esc(s.v)}</div></div>
+  `).join('');
+
+  // Daily
+  const byDate = {};
+  rows.forEach(r => {
+    if(!byDate[r.date]) byDate[r.date] = { date:r.date, received:0, closed:0, durations:[] };
+    byDate[r.date].received++;
+    if(getStatus(r) === 'CLOSED'){
+      byDate[r.date].closed++;
+      const d = offloadMs(r);
+      if(d !== null) byDate[r.date].durations.push(d);
+    }
+  });
+  const dailyRows = Object.values(byDate).sort((a,b) => b.date.localeCompare(a.date));
+  if(!dailyRows.length){
+    $('#dailyTable').innerHTML = `<table><tbody><tr><td class="empty" colspan="5">No data for the selected period.</td></tr></tbody></table>`;
+  } else {
+    $('#dailyTable').innerHTML = `<table><thead><tr>
+      <th>Date</th><th>DRs Received</th><th>DRs Closed</th><th>Avg Offloading Time</th><th>Completion Rate</th>
+      </tr></thead><tbody>
+      ${dailyRows.map(d => {
+        const avg = d.durations.length ? d.durations.reduce((a,b)=>a+b,0)/d.durations.length : null;
+        const rate = d.received ? Math.round((d.closed/d.received)*100) : 0;
+        const cls = rate >= 80 ? 'green' : rate >= 50 ? 'yellow' : 'red';
+        return `<tr>
+          <td><strong>${formatDateDisplay(d.date)}</strong></td>
+          <td class="mono">${d.received}</td>
+          <td class="mono">${d.closed}</td>
+          <td class="mono">${avg === null ? '—' : fmtDuration(avg)}</td>
+          <td><span class="badge ${cls}">${rate}%</span></td>
+        </tr>`;
+      }).join('')}
+      </tbody></table>`;
+  }
+
+  // History
+  const history = [...rows].sort((a,b) => String(b.date).localeCompare(String(a.date)) || String(b.drNumber).localeCompare(String(a.drNumber)));
+  if(!history.length){
+    $('#historyTable').innerHTML = `<table><tbody><tr><td class="empty" colspan="16">No records found for the selected period.</td></tr></tbody></table>`;
+  } else {
+    $('#historyTable').innerHTML = `<table><thead><tr>
+      <th>S.No</th><th>Date</th><th>Plan ID</th><th>DR Number</th><th>Vehicle</th><th>Site</th>
+      <th>Stuffing</th><th>In</th><th>Out</th><th>Duration</th>
+      <th>Remarks</th><th>DBMS</th><th>WMS</th><th>Disc.</th><th>Receive</th><th>Status</th>
+      </tr></thead><tbody>
+      ${history.map((r,i) => `
+        <tr>
+          <td class="num">${i+1}</td>
+          <td>${formatDateDisplay(r.date)}</td>
+          <td>${esc(r.planId)}</td>
+          <td><strong>${esc(r.drNumber)}</strong></td>
+          <td>${esc(r.vehicleNumber)}</td>
+          <td>${esc(r.site||'—')}</td>
+          <td>${palletBadge(r.palletized)}</td>
+          <td class="mono">${formatTimeDisplay(r.timeIn)}</td>
+          <td class="mono">${formatTimeDisplay(r.timeOut)}</td>
+          <td class="mono">${getStatus(r)==='CLOSED' ? fmtDuration(offloadMs(r)) : '—'}</td>
+          <td>${esc(r.remarks||'—')}</td>
+          <td>${boolBadge(r.dbms)}</td>
+          <td>${wmsBadge(r.wms)}</td>
+          <td>${discrepancyBadge(r)}</td>
+          <td>${receiveBadge(r.receive)}</td>
+          <td>${statusBadge(getStatus(r))}</td>
+        </tr>`).join('')}
+      </tbody></table>`;
+  }
+}
+
+/* ============================================================
+   EXPORTS
+   ============================================================ */
+function download(filename, content, mime){
+  const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
+}
+function csvCell(v){
+  const s = String(v ?? '');
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+}
+function exportCSV(){
+  const rows = getReportRecords().sort((a,b) => String(a.date).localeCompare(String(b.date)));
+  if(!rows.length){ toast('No records to export for this period', 'error'); return; }
+  const header = ['S.No','Plan ID','DR Number','Vehicle Number','Site','Date','Stuffing','Remarks','DBMS',
+    'Time In','Time Out','Status','Offloading Duration (mins)','Offloading Duration (readable)',
+    'WMS','Discrepancy','Discrepancy Detail','Receive'];
+  const body = rows.map((r,i) => {
+    const st = getStatus(r);
+    const dur = st === 'CLOSED' ? offloadMs(r) : null;
+    return [i+1, r.planId, r.drNumber, r.vehicleNumber, r.site||'', r.date,
+      (r.palletized||'PALLETIZED'), r.remarks||'', r.dbms||'NO',
+      r.timeIn ? formatTimeDisplay(r.timeIn) : '', r.timeOut ? formatTimeDisplay(r.timeOut) : '', st,
+      dur === null ? '' : Math.round(dur/60000),
+      dur === null ? '' : fmtDuration(dur),
+      r.wms||'NO', r.discrepancy||'', r.discrepancyDetail||'', r.receive||''];
+  });
+  const csv = [header, ...body].map(row => row.map(csvCell).join(',')).join('\r\n');
+  const label = reportPreset === 'all' ? 'AllRecords' : `${reportRange.from}_to_${reportRange.to}`;
+  download(`DR_Report_${label}.csv`, '\uFEFF'+csv, 'text/csv;charset=utf-8;');
+  toast('CSV report exported');
+}
+function buildPrintableReport(){
+  const rows = getReportRecords().sort((a,b) => String(a.date).localeCompare(String(b.date)));
+  const stats = computeReportStats(rows);
+  const now = pktNow();
+  const statLines = [
+    ['Total DRs Received', stats.total], ['Vehicles In Transit', stats.transit],
+    ['Pending Offloading', stats.pending], ['Closed DRs', stats.closed],
+    ['Avg Offloading', stats.avg === null ? '—' : fmtDuration(stats.avg)],
+    ['Max Offloading', stats.max === null ? '—' : fmtDuration(stats.max)],
+    ['Pending > 4 Hrs', stats.over4], ['Pending > 6 Hrs', stats.over6],
+    ['Palletized', stats.palletized], ['Non-Palletized', stats.nonPalletized],
+    ['DBMS Received', stats.dbmsCount], ['WMS Completed', stats.wmsCount],
+    ['Discrepancies', stats.discrepancies], ['Distinct Sites', stats.sites]
+  ];
+  const tableRows = rows.map((r,i) => {
+    const st = getStatus(r);
+    const dur = st === 'CLOSED' ? fmtDuration(offloadMs(r)) : '—';
+    return `<tr>
+      <td>${i+1}</td><td>${esc(r.date)}</td><td>${esc(r.planId)}</td><td>${esc(r.drNumber)}</td>
+      <td>${esc(r.vehicleNumber)}</td><td>${esc(r.site||'—')}</td><td>${esc(r.palletized||'PALLETIZED')}</td>
+      <td>${r.timeIn ? formatTimeDisplay(r.timeIn) : '—'}</td><td>${r.timeOut ? formatTimeDisplay(r.timeOut) : '—'}</td>
+      <td>${dur}</td><td>${esc(r.remarks||'—')}</td><td>${esc(r.dbms||'—')}</td><td>${esc(r.wms||'—')}</td>
+      <td>${esc(r.discrepancy||'—')}${r.discrepancyDetail ? ' ('+esc(r.discrepancyDetail)+')' : ''}</td>
+      <td>${esc(r.receive||'—')}</td><td>${st}</td>
+    </tr>`;
+  }).join('');
+  const rangeLabel = reportPreset === 'all'
+    ? 'All Records'
+    : `${esc(formatDateDisplay(reportRange.from))} → ${esc(formatDateDisplay(reportRange.to))}`;
+  return `<html><head><meta charset="utf-8"><title>DR Receiving Report</title>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Arial,sans-serif;color:#0a0a0a;padding:26px;font-size:11px}
+    h1{font-size:19px;margin:0 0 4px}
+    .meta{color:#737373;font-size:10.5px;margin-bottom:16px}
+    .stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+    .stat{border:1px solid #e5e5e5;border-left:3px solid #0a0a0a;border-radius:6px;padding:7px 12px;min-width:130px;background:#fafafa}
+    .stat .l{font-size:8.5px;text-transform:uppercase;letter-spacing:.5px;color:#737373;font-weight:700}
+    .stat .v{font-size:14px;font-weight:800;margin-top:2px}
+    table{width:100%;border-collapse:collapse;font-size:9px}
+    th{background:#0a0a0a;color:#fff;text-align:left;padding:6px 7px;font-size:8px;text-transform:uppercase;letter-spacing:.4px}
+    td{padding:5px 7px;border-bottom:1px solid #e5e5e5}
+    tr:nth-child(even) td{background:#fafafa}
+    .foot{margin-top:18px;font-size:9px;color:#a3a3a3;text-align:center}
+    @media print{ body{padding:0} @page{size:landscape;margin:12mm} }
+  </style></head><body>
+    <h1>DR Tracking &amp; Vehicle Receiving Report</h1>
+    <div class="meta">Period: <strong>${rangeLabel}</strong> · Generated: ${now.date} ${now.timeSec} (PKT) · Records: ${rows.length}</div>
+    <div class="stats">${statLines.map(([l,v])=>`<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
+    <table><thead><tr>
+      <th>#</th><th>Date</th><th>Plan ID</th><th>DR Number</th><th>Vehicle</th><th>Site</th><th>Stuffing</th>
+      <th>In</th><th>Out</th><th>Duration</th><th>Remarks</th><th>DBMS</th><th>WMS</th><th>Discrepancy</th><th>Receive</th><th>Status</th>
+    </tr></thead><tbody>${tableRows || '<tr><td colspan="16" style="text-align:center;padding:20px;color:#a3a3a3">No records</td></tr>'}</tbody></table>
+    <div class="foot">DR Tracking &amp; Vehicle Receiving Management System · PKT (Asia/Karachi)</div>
+  </body></html>`;
+}
+function printReport(){
+  const html = buildPrintableReport();
+  const w = window.open('', '_blank');
+  if(!w){ toast('Please allow pop-ups', 'error'); return; }
+  w.document.open(); w.document.write(html); w.document.close(); w.focus();
+  setTimeout(() => { try{ w.print(); }catch(e){} }, 450);
+}
+function exportPDF(){
+  const html = buildPrintableReport();
+  const w = window.open('', '_blank');
+  if(!w){ toast('Please allow pop-ups', 'error'); return; }
+  w.document.open(); w.document.write(html); w.document.close(); w.focus();
+  setTimeout(() => { try{ w.print(); }catch(e){} toast('Choose "Save as PDF" in the print dialog','info'); }, 450);
+}
+
+/* ============================================================
+   BACKUP
+   ============================================================ */
+function renderBackupStats(){
+  const el = $('#backupStats'); if(!el) return;
+  const transit = records.filter(r => getStatus(r)==='IN TRANSIT').length;
+  const pending = records.filter(r => getStatus(r)==='PENDING OFFLOADING').length;
+  const closed  = records.filter(r => getStatus(r)==='CLOSED').length;
+  const disc    = records.filter(r => r.discrepancy === 'YES').length;
+  let bytes = 0;
+  try{ bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size; }catch(e){}
+  el.innerHTML = `
+    <div class="rstat"><div class="l">Total Records</div><div class="v">${records.length}</div></div>
+    <div class="rstat"><div class="l">In Transit</div><div class="v">${transit}</div></div>
+    <div class="rstat"><div class="l">Pending</div><div class="v">${pending}</div></div>
+    <div class="rstat"><div class="l">Closed</div><div class="v">${closed}</div></div>
+    <div class="rstat"><div class="l">Discrepancies</div><div class="v">${disc}</div></div>
+    <div class="rstat"><div class="l">Storage Used</div><div class="v">${(bytes/1024).toFixed(1)} KB</div></div>`;
+}
+function exportJSON(){
+  if(!records.length){ toast('No records to back up', 'error'); return; }
+  const payload = {
+    app:'DR Tracking & Vehicle Receiving Management System',
+    version:5,
+    exportedAt: new Date().toISOString(),
+    exportedAtPKT: pktNow().date + ' ' + pktNow().timeSec,
+    count: records.length, records
+  };
+  download(`DR_Backup_${pktNow().date}.json`, JSON.stringify(payload, null, 2), 'application/json');
+  toast('Backup file downloaded');
+}
+function importJSON(file){
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const parsed = JSON.parse(e.target.result);
+      const incoming = Array.isArray(parsed) ? parsed : parsed.records;
+      if(!Array.isArray(incoming)) throw new Error('Invalid backup format');
+      const clean = incoming.filter(r => r && r.drNumber).map(r => ({
+        id: r.id || uid(),
+        planId: r.planId || '',
+        drNumber: r.drNumber || '',
+        vehicleNumber: r.vehicleNumber || '',
+        site: r.site || '',
+        date: r.date || '',
+        palletized: r.palletized || 'PALLETIZED',
+        remarks: r.remarks || '',
+        dbms: r.dbms || 'NO',
+        timeIn: r.timeIn || '',
+        timeOut: r.timeOut || '',
+        discrepancy: r.discrepancy || '',
+        discrepancyDetail: r.discrepancyDetail || '',
+        receive: r.receive || '',
+        wms: r.wms || 'NO',
+        createdAt: r.createdAt || new Date().toISOString(),
+        updatedAt: r.updatedAt || new Date().toISOString()
+      }));
+      if(!clean.length) throw new Error('No valid records');
+      const replace = records.length
+        ? confirm(`Found ${clean.length} record(s).\n\nOK = REPLACE all data\nCancel = MERGE with existing`)
+        : true;
+      if(replace) records = clean;
+      else {
+        const existing = new Set(records.map(r => r.drNumber.toLowerCase()));
+        let added = 0;
+        clean.forEach(r => {
+          if(!existing.has(r.drNumber.toLowerCase())){ records.push(r); existing.add(r.drNumber.toLowerCase()); added++; }
+        });
+        toast(`${added} record(s) merged`, 'info');
+      }
+      saveData(); renderActiveView(); renderBackupStats(); updateFootCount();
+      toast('Backup restored successfully');
+    }catch(err){ toast('Restore failed: ' + err.message, 'error'); }
+  };
+  reader.readAsText(file);
+}
+async function clearAllData(){
+  if(!records.length){ toast('Nothing to delete', 'info'); return; }
+  const ok = await requirePassword('Delete ALL records');
+  if(!ok) return;
+  if(!confirm(`Delete ALL ${records.length} DR record(s)?\n\nThis cannot be undone.`)) return;
+  if(!confirm('Final confirmation — permanently delete all records?')) return;
+  records = []; authorizedEdits.clear(); editingId = null;
+  saveData(); clearForm(); renderActiveView(); renderBackupStats(); updateFootCount();
+  toast('All records deleted');
+}
+
+/* ============================================================
+   EVENT DELEGATION
+   ============================================================ */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action],[data-view],[data-preset],[data-edit-id]');
+  if(!el) return;
+  if(el.dataset.view){ navigate(el.dataset.view); return; }
+  if(el.dataset.preset){ setPreset(el.dataset.preset); return; }
+  if(el.dataset.editId){ selectRecordForEdit(el.dataset.editId); return; }
+  const action = el.dataset.action, id = el.dataset.id;
+  switch(action){
+    case 'save-dr':       handleSave(); break;
+    case 'update-dr':     handleUpdate(); break;
+    case 'clear-form':    clearForm(); break;
+    case 'now-in':        $('#timeIn').value  = pktNow().time; break;
+    case 'now-out':       $('#timeOut').value = pktNow().time; break;
+    case 'goto-add':      navigate('add'); break;
+    case 'set-timein':    openTimeInModal(id); break;
+    case 'close-dr':      openCloseModal(id); break;
+    case 'delete-dr':     deleteRecord(id); break;
+    case 'modal-cancel':  closeModal(); break;
+    case 'modal-save':    saveClose(); break;
+    case 'modal-now':     $('#modalTimeOut').value = pktNow().time; break;
+    case 'ti-cancel':     closeTimeInModal(); break;
+    case 'ti-save':       saveTimeIn(); break;
+    case 'ti-now':        $('#tiTime').value = pktNow().time; break;
+    case 'auth-submit':   submitAuth(); break;
+    case 'auth-cancel':   finishAuth(false); break;
+    case 'export-csv':    exportCSV(); break;
+    case 'export-pdf':    exportPDF(); break;
+    case 'print-report':  printReport(); break;
+    case 'export-json':   exportJSON(); break;
+    case 'import-json':   $('#importFile').click(); break;
+    case 'clear-all':     clearAllData(); break;
+    case 'clear-filters': clearFilters(); break;
+    case 'bulk-preview':  bulkPreviewNow(); break;
+    case 'bulk-import':   bulkImportNow(); break;
+    case 'bulk-upload':   $('#bulkImportFile').click(); break;
+    case 'bulk-clear':    bulkClear(); break;
+  }
+});
+
+/* ============================================================
+   FILTER BAR
+   ============================================================ */
+function buildFilterBar(){
+  const bar = document.createElement('div');
+  bar.id = 'filterBar'; bar.className = 'filter-bar'; bar.style.display = 'none';
+  bar.innerHTML = `
+    <div class="field"><label>Date</label><input type="date" id="fDate"></div>
+    <div class="field" id="fStatusField"><label>Status</label>
+      <select id="fStatus">
+        <option value="">All Statuses</option>
+        <option value="IN TRANSIT">In Transit</option>
+        <option value="PENDING OFFLOADING">Pending Offloading</option>
+        <option value="CLOSED">Closed</option>
+      </select>
+    </div>
+    <div class="field"><label>Site</label><input type="text" id="fSite" placeholder="e.g. 7"></div>
+    <div class="field"><label>Stuffing</label>
+      <select id="fPallet">
+        <option value="">All</option>
+        <option value="PALLETIZED">Palletized</option>
+        <option value="NON-PALLETIZED">Non-Palletized</option>
+      </select>
+    </div>
+    <div class="field"><label>Vehicle</label><input type="text" id="fVehicle" placeholder="e.g. SMA-112"></div>
+    <button class="btn btn-ghost btn-sm" data-action="clear-filters">${ic('x',13)} Clear</button>`;
+  document.body.appendChild(bar);
+  $('#fDate').addEventListener('change', e => { filters.date = e.target.value; renderActiveView(); });
+  $('#fStatus').addEventListener('change', e => { filters.status = e.target.value; renderActiveView(); });
+  $('#fSite').addEventListener('input', e => { filters.site = e.target.value; renderActiveView(); });
+  $('#fPallet').addEventListener('change', e => { filters.pallet = e.target.value; renderActiveView(); });
+  $('#fVehicle').addEventListener('input', e => { filters.vehicle = e.target.value; renderActiveView(); });
+}
+function clearFilters(){
+  filters = { search:'', date:'', status:'', site:'', pallet:'', vehicle:'' };
+  ['fDate','fStatus','fSite','fPallet','fVehicle','globalSearch'].forEach(id => { const e = $('#'+id); if(e) e.value = ''; });
+  renderActiveView(); toast('Filters cleared', 'info');
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init(){
+  loadData();
+  buildFilterBar();
+
+  $('#hamburger').addEventListener('click', openSidebar);
+  $('#overlay').addEventListener('click', closeSidebar);
+  $('#globalSearch').addEventListener('input', e => { filters.search = e.target.value; renderActiveView(); });
+
+  // Topbar refresh
+  $('#refreshBtn').addEventListener('click', refreshData);
+
+  // Edit list search
+  $('#editListSearch').addEventListener('input', renderEditList);
+
+  // Form Enter key
+  ['planId','drNumber','vehicleNumber','site','remarks','date','timeIn','timeOut'].forEach(id => {
+    const el = $('#'+id);
+    if(el) el.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); handleSave(); } });
+  });
+  $$('input[name="disc"]').forEach(inp => inp.addEventListener('change', e => setDiscrepancy(e.target.value)));
+
+  $('#rFrom').addEventListener('change', () => {
+    reportRange.from = $('#rFrom').value; reportPreset = 'custom';
+    $$('.chip[data-preset]').forEach(c => c.classList.toggle('active', c.dataset.preset === 'custom'));
+    $('#customRange').classList.add('show'); renderReports();
+  });
+  $('#rTo').addEventListener('change', () => {
+    reportRange.to = $('#rTo').value; reportPreset = 'custom';
+    $$('.chip[data-preset]').forEach(c => c.classList.toggle('active', c.dataset.preset === 'custom'));
+    $('#customRange').classList.add('show'); renderReports();
+  });
+
+  // Modal backdrops / escape
+  $('#closeModal').addEventListener('click', e => { if(e.target.id === 'closeModal') closeModal(); });
+  $('#timeInModal').addEventListener('click', e => { if(e.target.id === 'timeInModal') closeTimeInModal(); });
+  $('#authModal').addEventListener('click', e => { if(e.target.id === 'authModal') finishAuth(false); });
+  document.addEventListener('keydown', e => {
+    if(e.key !== 'Escape') return;
+    if($('#closeModal').classList.contains('show'))       closeModal();
+    else if($('#timeInModal').classList.contains('show')) closeTimeInModal();
+    else if($('#authModal').classList.contains('show'))   finishAuth(false);
+  });
+  $('#modalTimeOut').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); saveClose(); } });
+  $('#tiTime').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); saveTimeIn(); } });
+  $('#authPassword').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); submitAuth(); } });
+
+  // File import
+  $('#importFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0]; if(f) importJSON(f); e.target.value = '';
+  });
+  $('#bulkImportFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if(f){
+      const reader = new FileReader();
+      reader.onload = ev => { $('#bulkImportText').value = ev.target.result; bulkPreviewNow(); };
+      reader.readAsText(f);
+    }
+    e.target.value = '';
+  });
+  $('#bulkUpdateExisting').addEventListener('change', () => { if(bulkPreview) renderBulkPreview(bulkPreview); });
+
+  // Defaults
+  $('#rFrom').value = addDays(pktNow().date, -6);
+  $('#rTo').value = pktNow().date;
+  setPreset('today');
+  setDefaultDate();
+
+  updateFootCount();
+  updateClock();
+  navigate('dashboard');
+
+  setInterval(() => {
+    updateClock();
+    updateLiveCells();
+    if(currentView === 'dashboard') renderDashboard();
+  }, 1000);
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
