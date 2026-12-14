@@ -104,7 +104,6 @@ code{background:var(--hover);padding:2px 6px;border-radius:4px;font-size:12px;fo
 .card.emphasis .c-sub{color:#737373}
 .card.emphasis .c-icon{background:#262626;color:#fff}
 
-/* Add view layout */
 .add-layout{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
 @media(max-width:1000px){.add-layout{grid-template-columns:1fr}}
 .edit-list{max-height:640px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;margin-top:10px}
@@ -324,6 +323,19 @@ td.empty{text-align:center;padding:40px 12px;color:var(--muted-2);font-style:ita
 .hint{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
 .hint.warn{color:#b45309;font-weight:600}
 .mt-2{margin-top:8px}.mt-3{margin-top:12px}.mt-4{margin-top:16px}
+
+/* ===== Admin additions ===== */
+.admin-badge{display:inline-flex;align-items:center;gap:8px;background:var(--hover);
+  border:1px solid var(--border);border-radius:10px;padding:4px 4px 4px 12px;
+  font-size:12px;font-weight:600;color:var(--text)}
+.admin-badge #adminEmail{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:not(.is-admin) .admin-only{display:none !important}
+#loginBtn{display:none}
+body:not(.is-admin) #loginBtn{display:inline-flex}
+@media(max-width:640px){
+  .admin-badge #adminEmail{max-width:100px}
+  .admin-badge{padding:3px 3px 3px 8px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -339,16 +351,20 @@ td.empty{text-align:center;padding:40px 12px;color:var(--muted-2);font-style:ita
     <nav class="nav" id="nav">
       <div class="nav-label">Operations</div>
       <button data-view="dashboard" class="active"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Dashboard</button>
-      <button data-view="add"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Add New DR</button>
+      <button data-view="add" class="admin-only"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Add New DR</button>
       <div class="nav-label">Tracking</div>
       <button data-view="transit"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>In Transit</button>
       <button data-view="pending"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>Pending Offloading</button>
       <button data-view="closed"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg></span>Closed DRs</button>
       <div class="nav-label">System</div>
       <button data-view="reports"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg></span>Reports</button>
-      <button data-view="backup"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6"/></svg></span>Data Backup</button>
+      <button data-view="backup" class="admin-only"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6"/></svg></span>Data Backup</button>
     </nav>
-    <div class="sidebar-foot"><strong>PKT</strong> · Asia/Karachi<br><span id="footCount">0 records stored</span></div>
+    <div class="sidebar-foot">
+      <strong>PKT</strong> · Asia/Karachi<br>
+      <span id="footCount">0 records stored</span>
+      <div id="footCustom" style="margin-top:4px;font-size:10px;color:var(--muted-2)"></div>
+    </div>
   </aside>
   <div class="overlay" id="overlay"></div>
 
@@ -361,10 +377,15 @@ td.empty{text-align:center;padding:40px 12px;color:var(--muted-2);font-style:ita
           <span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></span>
           <input type="text" id="globalSearch" placeholder="Search Plan ID, DR No, Vehicle…" autocomplete="off">
         </div>
-        <button class="btn btn-ghost btn-sm" id="refreshBtn" title="Revalidate all data">
+        <button class="btn btn-ghost btn-sm" id="refreshBtn" title="Reload all data">
           <svg id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
           Refresh
         </button>
+        <button class="btn btn-outline btn-sm" id="loginBtn" data-action="open-login">Admin Login</button>
+        <div class="admin-badge" id="adminBadge" style="display:none">
+          <span id="adminEmail">admin</span>
+          <button class="btn btn-ghost btn-sm" data-action="logout">Logout</button>
+        </div>
         <div class="clock" id="clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>--</span></div>
       </div>
     </header>
@@ -375,7 +396,7 @@ td.empty{text-align:center;padding:40px 12px;color:var(--muted-2);font-style:ita
         <div class="cards" id="dashCards"></div>
         <div class="panel">
           <div class="panel-head"><h3>Recent Records</h3><span class="spacer"></span>
-            <button class="btn btn-outline btn-sm" data-action="goto-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>New DR</button>
+            <button class="btn btn-outline btn-sm admin-only" data-action="goto-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>New DR</button>
           </div>
           <div class="table-wrap" id="recentTable"></div>
         </div>
@@ -384,7 +405,6 @@ td.empty{text-align:center;padding:40px 12px;color:var(--muted-2);font-style:ita
       <!-- ADD / EDIT -->
       <section class="view" id="view-add">
         <div class="add-layout">
-          <!-- Left: Navigator -->
           <div class="panel" style="margin-bottom:0">
             <div class="panel-head" style="margin-bottom:10px">
               <h3>Existing DRs</h3>
@@ -396,7 +416,6 @@ td.empty{text-align:center;padding:40px 12px;color:var(--muted-2);font-style:ita
             <div class="edit-list" id="editList"></div>
           </div>
 
-          <!-- Right: Form -->
           <div class="panel add-form-panel" style="margin-bottom:0">
             <div class="panel-head">
               <h3 id="formTitle">New DR Entry</h3>
@@ -511,7 +530,7 @@ td.empty{text-align:center;padding:40px 12px;color:var(--muted-2);font-style:ita
             </div>
             <div class="backup-card">
               <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg> Clear All Data</h4>
-              <p>Permanently delete every DR record. Admin password required.</p>
+              <p>Permanently delete every DR record. Admin login required.</p>
               <button class="btn btn-danger-outline btn-sm" data-action="clear-all">Delete All Records</button>
             </div>
           </div>
@@ -540,6 +559,26 @@ td.empty{text-align:center;padding:40px 12px;color:var(--muted-2);font-style:ita
             <button class="btn btn-ghost btn-sm" data-action="bulk-clear" style="margin-left:auto">Clear</button>
           </div>
           <div id="bulkPreviewArea"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Site Settings</h3></div>
+          <div class="form-grid">
+            <div class="field"><label>App Title</label>   <input type="text" id="settingTitle"    placeholder="DR Tracking"></div>
+            <div class="field"><label>Subtitle</label>    <input type="text" id="settingSubtitle" placeholder="Live overview of vehicle receiving"></div>
+            <div class="field"><label>Footer Text</label> <input type="text" id="settingFooter"   placeholder="Optional footer note"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" data-action="save-settings">Save Settings</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Migrate Local Data → Cloud</h3></div>
+          <div class="hint">If this device still has older DR records saved in browser localStorage, push them to Supabase. Existing DR numbers are skipped automatically.</div>
+          <div class="form-actions">
+            <button class="btn btn-primary" data-action="migrate-local">Push Local Records to Supabase</button>
+          </div>
         </div>
 
         <div class="panel"><div class="panel-head"><h3>Storage Summary</h3></div><div class="report-stats" id="backupStats"></div></div>
@@ -603,21 +642,37 @@ td.empty{text-align:center;padding:40px 12px;color:var(--muted-2);font-style:ita
 
 <!-- AUTH MODAL -->
 <div class="modal-backdrop" id="authModal">
-  <div class="modal" style="max-width:380px">
-    <h3>🔒 Password Required</h3>
-    <div class="sub" id="authAction">Authorize action</div>
-    <div class="field"><label>Admin Password</label><input type="password" id="authPassword" placeholder="Enter password" autocomplete="off"></div>
+  <div class="modal" style="max-width:400px">
+    <h3>🔒 Admin Login</h3>
+    <div class="sub" id="authAction">Sign in to manage records</div>
+    <div class="field"><label>Email</label>
+      <input type="email" id="authEmail" placeholder="admin@example.com" autocomplete="username">
+    </div>
+    <div class="field mt-3"><label>Password</label>
+      <input type="password" id="authPassword" placeholder="Enter password" autocomplete="current-password">
+    </div>
     <div class="hint warn" id="authError"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost" data-action="auth-cancel">Cancel</button>
-      <button class="btn btn-primary" data-action="auth-submit">Unlock</button>
+      <button class="btn btn-primary" data-action="auth-submit">Sign In</button>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
+<!-- Supabase JS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+/* ============================================================
+   SUPABASE CONFIG — fill from Project Settings → API
+   ============================================================ */
+const SUPABASE_URL      = 'https://YOUR-PROJECT-REF.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
+const LEGACY_KEY        = 'drTrackingSystem.v1';
+const CACHE_KEY         = 'drTrackingSystem.v1.cache';
+
 /* ============================================================
    ICONS
    ============================================================ */
@@ -639,18 +694,20 @@ function ic(name, size = 16){
 /* ============================================================
    STATE
    ============================================================ */
-const STORAGE_KEY    = 'drTrackingSystem.v1';
-const PKT_OFFSET_MS  = 5 * 60 * 60 * 1000;
-const ADMIN_PASSWORD = '17477';
+const PKT_OFFSET_MS = 5 * 60 * 60 * 1000;
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+let supabase           = null;
+let currentSession     = null;
+let isAdmin            = false;
+let realtimeChannel    = null;
 
 let records      = [];
 let currentView  = 'dashboard';
 let closingId    = null;
 let timeInId     = null;
-let editingId    = null;              // id of record currently loaded in the edit form
+let editingId    = null;
 let reportPreset = 'today';
-const authorizedEdits = new Set();
 let filters = { search:'', date:'', status:'', site:'', pallet:'', vehicle:'' };
 let reportRange = { from:'', to:'' };
 
@@ -756,31 +813,88 @@ function agingBucket(ms){
 function agingBadge(ms){ const b = agingBucket(ms); return `<span class="badge ${b.cls}">${b.label}</span>`; }
 
 /* ============================================================
-   STORAGE
+   SUPABASE CLIENT
    ============================================================ */
-function loadData(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    records = Array.isArray(parsed) ? parsed.filter(r => r && r.drNumber) : [];
-    records.forEach(r => {
-      if(!r.palletized) r.palletized = 'PALLETIZED';
-      if(!r.dbms)        r.dbms       = 'NO';
-      if(!r.wms)         r.wms        = 'NO';
-      if(!r.site)        r.site       = '';
-      if(!r.remarks)     r.remarks    = '';
-    });
-  }catch(e){ console.error('Load failed', e); records = []; }
+function isSupabaseConfigured(){
+  return SUPABASE_URL && !SUPABASE_URL.includes('YOUR-PROJECT') &&
+         SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('YOUR-ANON');
 }
-function saveData(){
-  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
-  catch(e){ toast('Storage error: '+e.message, 'error'); }
+function initSupabaseClient(){
+  if(!window.supabase || !isSupabaseConfigured()) return null;
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  return supabase;
 }
-function commit(msg){
-  saveData();
+
+/* ============================================================
+   DATA LAYER — Supabase + local cache
+   ============================================================ */
+function readLocalCache(){
+  try{ const raw = localStorage.getItem(CACHE_KEY); return raw ? JSON.parse(raw) : []; }
+  catch(e){ return []; }
+}
+function writeLocalCache(){
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify(records)); }catch(e){}
+}
+function fromDb(row){
+  return {
+    id: row.id,
+    planId: row.plan_id || '',
+    drNumber: row.dr_number || '',
+    vehicleNumber: row.vehicle_number || '',
+    site: row.site || '',
+    date: row.date || '',
+    timeIn: (row.time_in || '').slice(0,5),
+    timeOut: (row.time_out || '').slice(0,5),
+    palletized: row.palletized || 'PALLETIZED',
+    remarks: row.remarks || '',
+    dbms: row.dbms || 'NO',
+    wms: row.wms || 'NO',
+    discrepancy: row.discrepancy || '',
+    discrepancyDetail: row.discrepancy_detail || '',
+    receive: row.receive || '',
+    createdAt: row.created_at || '',
+    updatedAt: row.updated_at || ''
+  };
+}
+function toDb(app){
+  return {
+    plan_id: app.planId,
+    dr_number: app.drNumber,
+    vehicle_number: app.vehicleNumber,
+    site: app.site || null,
+    date: app.date,
+    time_in: app.timeIn || null,
+    time_out: app.timeOut || null,
+    palletized: app.palletized || 'PALLETIZED',
+    remarks: app.remarks || null,
+    dbms: app.dbms || 'NO',
+    wms: app.wms || 'NO',
+    discrepancy: app.discrepancy || '',
+    discrepancy_detail: app.discrepancyDetail || null,
+    receive: app.receive || ''
+  };
+}
+async function loadData(){
+  if(!supabase){ records = readLocalCache(); return; }
+  const { data, error } = await supabase
+    .from('dr_records').select('*').order('updated_at', { ascending: false });
+  if(error){ console.error('loadData', error); records = readLocalCache(); return; }
+  records = (data || []).map(fromDb);
+  writeLocalCache();
+}
+function saveData(){ writeLocalCache(); }
+async function commit(msg){
+  if(supabase) await loadData(); else saveData();
   renderActiveView();
   updateFootCount();
   if(msg) toast(msg);
+}
+async function refreshRecords(){
+  await loadData();
+  renderActiveView();
+  updateFootCount();
 }
 function updateFootCount(){
   const el = $('#footCount');
@@ -804,10 +918,10 @@ function validateAllRecords(){
   });
   return issues;
 }
-function refreshData(){
+async function refreshData(){
   const icon = $('#refreshIcon');
   if(icon){ icon.classList.add('spin'); setTimeout(() => icon.classList.remove('spin'), 700); }
-  loadData();
+  await loadData();
   renderActiveView();
   updateFootCount();
   const issues = validateAllRecords();
@@ -832,27 +946,71 @@ function toast(msg, type='success'){
 }
 
 /* ============================================================
-   AUTH
+   AUTH — Supabase email/password
    ============================================================ */
-let authResolve = null;
-function requirePassword(label){
-  return new Promise(resolve => {
-    authResolve = resolve;
-    $('#authAction').textContent = label;
-    $('#authPassword').value = '';
-    $('#authError').textContent = '';
-    $('#authModal').classList.add('show');
-    setTimeout(() => $('#authPassword').focus(), 60);
-  });
+function openLoginModal(label){
+  $('#authAction').textContent = label || 'Sign in to manage records';
+  $('#authEmail').value  = '';
+  $('#authPassword').value = '';
+  $('#authError').textContent = '';
+  $('#authModal').classList.add('show');
+  setTimeout(() => { const e = $('#authEmail'); if(e) e.focus(); }, 60);
 }
-function finishAuth(ok){
-  $('#authModal').classList.remove('show');
-  const r = authResolve; authResolve = null;
-  if(r) r(ok);
+function closeLoginModal(){ $('#authModal').classList.remove('show'); }
+async function submitLogin(){
+  if(!supabase){
+    $('#authError').textContent = 'Supabase not configured. Fill in SUPABASE_URL and SUPABASE_ANON_KEY.';
+    return;
+  }
+  const email    = $('#authEmail').value.trim();
+  const password = $('#authPassword').value;
+  if(!email || !password){
+    $('#authError').textContent = 'Email and password are required.';
+    return;
+  }
+  $('#authError').textContent = '';
+  const btn = $('[data-action="auth-submit"]');
+  if(btn){ btn.disabled = true; btn.textContent = 'Signing in…'; }
+  try{
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if(error) throw error;
+    const { data: profile, error: pErr } = await supabase
+      .from('profiles').select('role').eq('id', data.user.id).single();
+    if(pErr) throw pErr;
+    if(!profile || profile.role !== 'admin'){
+      await supabase.auth.signOut();
+      throw new Error('This account is not an administrator.');
+    }
+    isAdmin = true;
+    currentSession = data.session;
+    $('#authModal').classList.remove('show');
+    applyAuthUI();
+    await refreshRecords();
+    toast(`Signed in as ${data.user.email}`);
+  }catch(err){
+    $('#authError').textContent = err.message || 'Sign-in failed.';
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = 'Sign In'; }
+  }
 }
-function submitAuth(){
-  if($('#authPassword').value === ADMIN_PASSWORD) finishAuth(true);
-  else { $('#authError').textContent = 'Incorrect password. Try again.'; $('#authPassword').value = ''; $('#authPassword').focus(); }
+async function logout(){
+  if(supabase) await supabase.auth.signOut();
+  isAdmin = false;
+  currentSession = null;
+  editingId = null;
+  clearForm();
+  applyAuthUI();
+  navigate('dashboard');
+  toast('Signed out', 'info');
+}
+function applyAuthUI(){
+  document.body.classList.toggle('is-admin', isAdmin);
+  const loginBtn = $('#loginBtn');
+  const badge    = $('#adminBadge');
+  const emailEl  = $('#adminEmail');
+  if(loginBtn) loginBtn.style.display = isAdmin ? 'none' : 'inline-flex';
+  if(badge)    badge.style.display    = isAdmin ? 'inline-flex' : 'none';
+  if(emailEl && currentSession) emailEl.textContent = currentSession.user.email || 'Admin';
 }
 
 /* ============================================================
@@ -867,29 +1025,19 @@ const VIEW_META = {
   reports:  { title:'Reports & Analytics', sub:'Performance insights and exports' },
   backup:   { title:'Data Backup', sub:'Backup, restore and manage stored data' }
 };
+const ADMIN_VIEWS = ['add', 'backup'];
+
 function navigate(view){
+  if(ADMIN_VIEWS.includes(view) && !isAdmin){
+    openLoginModal('Admin login required to manage records');
+    return;
+  }
   currentView = view;
   $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-'+view));
   const meta = VIEW_META[view] || VIEW_META.dashboard;
   $('#pageTitle').textContent = meta.title;
   $('#pageSub').textContent   = meta.sub;
-
-  // Filter bar placement + status field visibility
-  const filterBar = $('#filterBar');
-  const statusField = $('#fStatusField');
-  if(filterBar){
-    if(view === 'transit' || view === 'pending' || view === 'closed'){
-      const slot = $('#'+view+'FilterSlot');
-      if(slot && filterBar.parentElement !== slot) slot.appendChild(filterBar);
-      filterBar.style.display = 'flex';
-      // Hide status in transit/pending (status is fixed there)
-      if(statusField) statusField.style.display = (view === 'closed') ? 'block' : 'none';
-      if(view !== 'closed'){ filters.status = ''; const sel = $('#fStatus'); if(sel) sel.value = ''; }
-    } else {
-      filterBar.style.display = 'none';
-    }
-  }
 
   if(view === 'add'){ setDefaultDate(); renderEditList(); }
   if(view === 'reports') renderReports();
@@ -904,7 +1052,7 @@ function renderActiveView(){
   else if(currentView === 'pending')   renderPending();
   else if(currentView === 'closed')    renderClosed();
   else if(currentView === 'reports')   renderReports();
-  else if(currentView === 'backup')    renderBackupStats();
+  else if(currentView === 'backup'){   renderBackupStats(); loadSettingsForm(); }
   else if(currentView === 'add')       renderEditList();
 }
 function openSidebar(){ $('#sidebar').classList.add('open'); $('#overlay').classList.add('show'); }
@@ -960,7 +1108,7 @@ function renderDashboard(){
 
   const recent = [...records].sort((a,b) => String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,6);
   if(!recent.length){
-    $('#recentTable').innerHTML = `<table><tbody><tr><td class="empty">No records yet — add your first DR or bulk import.</td></tr></tbody></table>`;
+    $('#recentTable').innerHTML = `<table><tbody><tr><td class="empty">No records yet — ${isAdmin ? 'add your first DR or bulk import.' : 'no data available.'}</td></tr></tbody></table>`;
     return;
   }
   $('#recentTable').innerHTML = `
@@ -988,10 +1136,8 @@ function renderDashboard(){
 function renderEditList(){
   const listEl = $('#editList');
   if(!listEl) return;
-  // Clean up stale editingId
-  if(editingId && !records.find(r => r.id === editingId)){
-    editingId = null;
-  }
+  if(editingId && !records.find(r => r.id === editingId)) editingId = null;
+
   const q = ($('#editListSearch')?.value || '').toLowerCase().trim();
   let list = records.slice();
   if(q){
@@ -1023,14 +1169,10 @@ function renderEditList(){
   }).join('');
 }
 
-async function selectRecordForEdit(id){
+function selectRecordForEdit(id){
+  if(!isAdmin){ openLoginModal('Admin login required to edit'); return; }
   const r = records.find(x => x.id === id);
   if(!r) return;
-  if(!authorizedEdits.has(r.id)){
-    const ok = await requirePassword(`Load DR ${r.drNumber} for editing`);
-    if(!ok) return;
-    authorizedEdits.add(r.id);
-  }
   editingId = r.id;
   fillForm(r);
   renderEditList();
@@ -1070,8 +1212,8 @@ function renderTransit(){
           <td>${statusBadge('IN TRANSIT')}</td>
           <td class="mono" data-live="transit" data-date="${r.date}">${fmtDuration(transitAgeMs(r))}</td>
           <td><div class="tbl-actions">
-            <button class="btn btn-primary btn-xs" data-action="set-timein" data-id="${r.id}">${ic('clock',12)} Time In</button>
-            <button class="btn btn-ghost btn-xs btn-icon" data-action="delete-dr" data-id="${r.id}" title="Delete">${ic('x',12)}</button>
+            ${isAdmin ? `<button class="btn btn-primary btn-xs" data-action="set-timein" data-id="${r.id}">${ic('clock',12)} Time In</button>
+            <button class="btn btn-ghost btn-xs btn-icon" data-action="delete-dr" data-id="${r.id}" title="Delete">${ic('x',12)}</button>` : '<span class="badge grey">View only</span>'}
           </div></td>
         </tr>`).join('')}
     </tbody></table>`;
@@ -1110,8 +1252,8 @@ function renderPending(){
           <td class="mono" data-live="pending" data-date="${r.date}" data-timein="${r.timeIn}">${fmtDuration(w)}</td>
           <td data-live="aging" data-date="${r.date}" data-timein="${r.timeIn}">${agingBadge(w)}</td>
           <td><div class="tbl-actions">
-            <button class="btn btn-primary btn-xs" data-action="close-dr" data-id="${r.id}">${ic('checkSm',12)} Close</button>
-            <button class="btn btn-ghost btn-xs btn-icon" data-action="delete-dr" data-id="${r.id}" title="Delete">${ic('x',12)}</button>
+            ${isAdmin ? `<button class="btn btn-primary btn-xs" data-action="close-dr" data-id="${r.id}">${ic('checkSm',12)} Close</button>
+            <button class="btn btn-ghost btn-xs btn-icon" data-action="delete-dr" data-id="${r.id}" title="Delete">${ic('x',12)}</button>` : '<span class="badge grey">View only</span>'}
           </div></td>
         </tr>`;
       }).join('')}
@@ -1124,7 +1266,6 @@ function renderPending(){
 function renderClosed(){
   const list = records.filter(r => getStatus(r)==='CLOSED')
     .filter(matchesFilters)
-    .filter(r => !filters.status || filters.status === 'CLOSED')
     .sort((a,b)=> pktToMs(b.date,b.timeOut)-pktToMs(a.date,a.timeOut));
   $('#closedCount').textContent = list.length;
   if(!list.length){
@@ -1155,7 +1296,7 @@ function renderClosed(){
           <td>${discrepancyBadge(r)}</td>
           <td>${receiveBadge(r.receive)}</td>
           <td>${statusBadge('CLOSED')}</td>
-          <td><button class="btn btn-ghost btn-xs btn-icon" data-action="delete-dr" data-id="${r.id}" title="Delete">${ic('x',12)}</button></td>
+          <td>${isAdmin ? `<button class="btn btn-ghost btn-xs btn-icon" data-action="delete-dr" data-id="${r.id}" title="Delete">${ic('x',12)}</button>` : ''}</td>
         </tr>`).join('')}
     </tbody></table>`;
 }
@@ -1242,69 +1383,63 @@ function validateForm(data){
   return true;
 }
 
-/* ---------- Unified save (create / update) ---------- */
+/* ---------- Unified save ---------- */
 async function handleSave(){
   const data = readForm();
   if(!validateForm(data)) return;
+  if(!isAdmin){ openLoginModal('Admin login required'); return; }
+  if(!supabase){ toast('Supabase not configured', 'error'); return; }
 
-  // Determine target record
-  let rec = editingId ? records.find(x => x.id === editingId) : null;
-  if(!rec){
-    rec = records.find(r => r.drNumber.toLowerCase() === data.drNumber.toLowerCase());
+  const target = editingId
+    ? records.find(x => x.id === editingId)
+    : records.find(r => r.drNumber.toLowerCase() === data.drNumber.toLowerCase());
+
+  try{
+    if(target){
+      if(data.timeOut && !target.timeOut){
+        // Route through close modal for full details
+        const payload = toDb({ ...data, timeOut: '' });
+        payload.time_out = null;
+        const { error } = await supabase.from('dr_records').update(payload).eq('id', target.id);
+        if(error){
+          if(error.code === '23505') throw new Error(`DR Number "${data.drNumber}" already exists`);
+          throw error;
+        }
+        await loadData();
+        openCloseModal(target.id, data.timeOut);
+        return;
+      }
+      if(target.timeOut && !data.timeOut) data.timeOut = target.timeOut;
+      const payload = toDb(data);
+      const { error } = await supabase.from('dr_records').update(payload).eq('id', target.id);
+      if(error){
+        if(error.code === '23505') throw new Error(`DR Number "${data.drNumber}" already exists`);
+        throw error;
+      }
+      editingId = null;
+      clearForm();
+      await commit(`DR ${data.drNumber} updated`);
+    } else {
+      const { error } = await supabase.from('dr_records').insert(toDb(data));
+      if(error){
+        if(error.code === '23505') throw new Error(`DR Number "${data.drNumber}" already exists`);
+        throw error;
+      }
+      clearForm();
+      await commit(`DR ${data.drNumber} saved`);
+    }
+  }catch(err){
+    console.error(err);
+    toast(err.message || 'Save failed', 'error');
   }
-
-  if(rec){
-    // --- Update existing ---
-    if(!authorizedEdits.has(rec.id)){
-      const ok = await requirePassword(`Update DR ${rec.drNumber}`);
-      if(!ok) return;
-      authorizedEdits.add(rec.id);
-    }
-    // Check duplicate DR number if changed
-    if(data.drNumber.toLowerCase() !== rec.drNumber.toLowerCase()){
-      const dup = records.find(x => x.id !== rec.id && x.drNumber.toLowerCase() === data.drNumber.toLowerCase());
-      if(dup){ toast(`DR Number "${data.drNumber}" already exists on another record`, 'error'); return; }
-    }
-    // Route to close modal when adding a Time Out to a pending record
-    if(data.timeOut && !rec.timeOut){
-      Object.assign(rec, {
-        planId: data.planId, drNumber: data.drNumber, vehicleNumber: data.vehicleNumber,
-        site: data.site, date: data.date, palletized: data.palletized,
-        remarks: data.remarks, dbms: data.dbms, timeIn: data.timeIn,
-        updatedAt: new Date().toISOString()
-      });
-      saveData();
-      openCloseModal(rec.id, data.timeOut);
-      return;
-    }
-    // Preserve existing Time Out if form is empty
-    if(rec.timeOut && !data.timeOut) data.timeOut = rec.timeOut;
-    Object.assign(rec, data, { updatedAt: new Date().toISOString() });
-    commit(`DR ${rec.drNumber} updated`);
-  } else {
-    // --- Create new ---
-    records.push({
-      id: uid(), ...data,
-      discrepancy:'', discrepancyDetail:'', receive:'', wms:'NO',
-      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
-    });
-    commit(`DR ${data.drNumber} saved`);
-  }
-
-  editingId = null;
-  clearForm();
-  renderEditList();
 }
-
-/* Update / Close button — same behavior, kept for UX */
-async function handleUpdate(){
-  return handleSave();
-}
+async function handleUpdate(){ return handleSave(); }
 
 /* ============================================================
    TIME IN MODAL
    ============================================================ */
 function openTimeInModal(id){
+  if(!isAdmin){ openLoginModal('Admin login required'); return; }
   const r = records.find(x => x.id === id);
   if(!r) return;
   if(r.timeIn){ toast('Time In already recorded', 'info'); return; }
@@ -1324,15 +1459,22 @@ function openTimeInModal(id){
   setTimeout(() => $('#tiTime').focus(), 60);
 }
 function closeTimeInModal(){ $('#timeInModal').classList.remove('show'); timeInId = null; }
-function saveTimeIn(){
+async function saveTimeIn(){
   const r = records.find(x => x.id === timeInId);
   if(!r){ closeTimeInModal(); return; }
+  if(!isAdmin){ toast('Admin login required', 'error'); closeTimeInModal(); return; }
   const d = $('#tiDate').value, t = $('#tiTime').value;
-  if(!t){ $('#tiHint').textContent = 'Please enter a valid Time In.'; $('#tiHint').className = 'hint warn'; return; }
-  if(!d){ $('#tiHint').textContent = 'Please select a date.'; $('#tiHint').className = 'hint warn'; return; }
-  r.date = d; r.timeIn = t; r.updatedAt = new Date().toISOString();
-  closeTimeInModal();
-  commit(`Time In recorded for ${r.drNumber} — now PENDING OFFLOADING`);
+  if(!t || !d){
+    $('#tiHint').textContent = 'Date and time are required.';
+    $('#tiHint').className   = 'hint warn';
+    return;
+  }
+  try{
+    const { error } = await supabase.from('dr_records').update({ date: d, time_in: t }).eq('id', r.id);
+    if(error) throw error;
+    closeTimeInModal();
+    await commit(`Time In recorded for ${r.drNumber} — now PENDING OFFLOADING`);
+  }catch(err){ toast(err.message || 'Failed to save Time In', 'error'); }
 }
 
 /* ============================================================
@@ -1348,6 +1490,7 @@ function currentDiscrepancy(){
   return c ? c.value : 'NO';
 }
 function openCloseModal(id, prefillTimeOut){
+  if(!isAdmin){ openLoginModal('Admin login required'); return; }
   const r = records.find(x => x.id === id);
   if(!r) return;
   if(!r.timeIn){ toast('Cannot close a DR without Time In', 'error'); return; }
@@ -1374,29 +1517,32 @@ function openCloseModal(id, prefillTimeOut){
   setTimeout(() => $('#modalTimeOut').focus(), 60);
 }
 function closeModal(){ $('#closeModal').classList.remove('show'); closingId = null; }
-function saveClose(){
+async function saveClose(){
   const r = records.find(x => x.id === closingId);
   if(!r){ closeModal(); return; }
-  const t = $('#modalTimeOut').value;
-  const disc = currentDiscrepancy();
+  if(!isAdmin){ toast('Admin login required', 'error'); closeModal(); return; }
+  const t      = $('#modalTimeOut').value;
+  const disc   = currentDiscrepancy();
   const detail = $('#modalDiscDetail').value.trim();
-  const recv = $('#modalReceive').value;
-  const wms = $('#modalWMS').checked ? 'YES' : 'NO';
+  const recv   = $('#modalReceive').value;
+  const wms    = $('#modalWMS').checked ? 'YES' : 'NO';
   if(!t){ $('#modalHint').textContent = 'Please enter a valid Time Out.'; $('#modalHint').className = 'hint warn'; return; }
   if(disc === 'YES' && !detail){ $('#modalHint').textContent = 'Discrepancy detail is required.'; $('#modalHint').className = 'hint warn'; return; }
-  if(disc === 'NO' && !recv){ $('#modalHint').textContent = 'Please select a receive status.'; $('#modalHint').className = 'hint warn'; return; }
-  r.timeOut = t;
-  r.discrepancy = disc;
-  r.discrepancyDetail = (disc === 'YES') ? detail : '';
-  r.receive = (disc === 'YES') ? '' : recv;
-  r.wms = wms;
-  r.closedAt = new Date().toISOString();
-  r.updatedAt = new Date().toISOString();
-  const dur = offloadMs(r);
-  const discMsg = (disc === 'YES') ? ' · Discrepancy' : ` · ${recv}`;
-  const wmsMsg  = (wms === 'YES') ? ' · WMS done' : '';
-  closeModal();
-  commit(`DR ${r.drNumber} closed · ${fmtDuration(dur)}${discMsg}${wmsMsg}`);
+  if(disc === 'NO'  && !recv)  { $('#modalHint').textContent = 'Please select a receive status.'; $('#modalHint').className = 'hint warn'; return; }
+
+  try{
+    const { error } = await supabase.from('dr_records').update({
+      time_out: t,
+      discrepancy: disc,
+      discrepancy_detail: disc === 'YES' ? detail : null,
+      receive: disc === 'YES' ? '' : recv,
+      wms
+    }).eq('id', r.id);
+    if(error) throw error;
+    const dur = offloadMs({ ...r, timeOut: t });
+    closeModal();
+    await commit(`DR ${r.drNumber} closed · ${fmtDuration(dur)}${disc === 'YES' ? ' · Discrepancy' : ' · ' + recv}${wms === 'YES' ? ' · WMS done' : ''}`);
+  }catch(err){ toast(err.message || 'Failed to close DR', 'error'); }
 }
 
 /* ============================================================
@@ -1405,13 +1551,14 @@ function saveClose(){
 async function deleteRecord(id){
   const r = records.find(x => x.id === id);
   if(!r) return;
-  const ok = await requirePassword(`Delete DR ${r.drNumber}`);
-  if(!ok) return;
+  if(!isAdmin){ openLoginModal('Admin login required'); return; }
   if(!confirm(`Delete DR "${r.drNumber}" (${r.vehicleNumber})?\n\nThis cannot be undone.`)) return;
-  records = records.filter(x => x.id !== id);
-  authorizedEdits.delete(id);
-  if(editingId === id){ editingId = null; clearForm(); }
-  commit(`DR ${r.drNumber} deleted`);
+  try{
+    const { error } = await supabase.from('dr_records').delete().eq('id', id);
+    if(error) throw error;
+    if(editingId === id){ editingId = null; clearForm(); }
+    await commit(`DR ${r.drNumber} deleted`);
+  }catch(err){ toast(err.message || 'Delete failed', 'error'); }
 }
 
 /* ============================================================
@@ -1542,43 +1689,43 @@ function renderBulkPreview(result){
   html += `</div>`;
   el.innerHTML = html;
 }
-function bulkImportNow(){
+async function bulkImportNow(){
+  if(!isAdmin){ openLoginModal('Admin login required'); return; }
   if(!bulkPreview){ bulkPreviewNow(); if(!bulkPreview) return; }
   const updateExisting = $('#bulkUpdateExisting').checked;
   const known = new Map(records.map(r => [r.drNumber.toLowerCase(), r]));
-  let added = 0, updated = 0, skipped = 0;
+  const toInsert = [];
+  const toUpdate = [];
   bulkPreview.parsed.forEach(row => {
     const key = row.drNumber.toLowerCase();
     if(known.has(key)){
       if(updateExisting){
         const existing = known.get(key);
-        existing.planId        = row.planId        || existing.planId;
-        existing.vehicleNumber = row.vehicleNumber || existing.vehicleNumber;
-        existing.site          = row.site          || existing.site;
-        existing.date          = row.date          || existing.date;
-        existing.palletized    = row.palletized    || existing.palletized;
-        existing.remarks       = row.remarks       || existing.remarks;
-        existing.timeIn        = row.timeIn        || existing.timeIn;
-        existing.updatedAt     = new Date().toISOString();
-        updated++;
-      } else skipped++;
+        toUpdate.push({ id: existing.id, ...toDb(row) });
+      }
     } else {
-      records.push({
-        id: uid(),
-        planId: row.planId, drNumber: row.drNumber, vehicleNumber: row.vehicleNumber,
-        site: row.site, date: row.date, palletized: row.palletized, remarks: row.remarks,
-        timeIn: row.timeIn, timeOut: '', dbms:'NO', wms:'NO',
-        discrepancy:'', discrepancyDetail:'', receive:'',
-        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
-      });
-      known.set(key, records[records.length-1]);
-      added++;
+      toInsert.push(toDb(row));
     }
   });
-  commit(`Import complete — ${added} added, ${updated} updated, ${skipped} skipped`);
-  $('#bulkImportText').value = '';
-  $('#bulkPreviewArea').innerHTML = '';
-  bulkPreview = null;
+  try{
+    let added = 0, updated = 0;
+    if(toInsert.length){
+      const { error } = await supabase.from('dr_records').insert(toInsert);
+      if(error) throw error;
+      added = toInsert.length;
+    }
+    for(const row of toUpdate){
+      const { id, ...payload } = row;
+      const { error } = await supabase.from('dr_records').update(payload).eq('id', id);
+      if(error) throw error;
+      updated++;
+    }
+    const skipped = bulkPreview.parsed.length - added - updated;
+    $('#bulkImportText').value = '';
+    $('#bulkPreviewArea').innerHTML = '';
+    bulkPreview = null;
+    await commit(`Import complete — ${added} added, ${updated} updated, ${skipped} skipped`);
+  }catch(err){ toast(err.message || 'Import failed', 'error'); }
 }
 function bulkClear(){
   $('#bulkImportText').value = '';
@@ -1633,7 +1780,6 @@ function computeReportStats(rows){
            avg, max, over4, over6, palletized, nonPalletized, discrepancies, dbmsCount, wmsCount, sites };
 }
 function renderReports(){
-  // Default range only when not in "All DRs" mode
   if(reportPreset !== 'all' && !reportRange.from && !reportRange.to){
     reportRange = { from: pktNow().date, to: pktNow().date };
   }
@@ -1663,7 +1809,6 @@ function renderReports(){
     <div class="rstat"><div class="l">${s.l}</div><div class="v">${typeof s.v === 'number' ? s.v : esc(s.v)}</div></div>
   `).join('');
 
-  // Daily
   const byDate = {};
   rows.forEach(r => {
     if(!byDate[r.date]) byDate[r.date] = { date:r.date, received:0, closed:0, durations:[] };
@@ -1696,7 +1841,6 @@ function renderReports(){
       </tbody></table>`;
   }
 
-  // History
   const history = [...rows].sort((a,b) => String(b.date).localeCompare(String(a.date)) || String(b.drNumber).localeCompare(String(a.drNumber)));
   if(!history.length){
     $('#historyTable').innerHTML = `<table><tbody><tr><td class="empty" colspan="16">No records found for the selected period.</td></tr></tbody></table>`;
@@ -1845,7 +1989,7 @@ function renderBackupStats(){
   const closed  = records.filter(r => getStatus(r)==='CLOSED').length;
   const disc    = records.filter(r => r.discrepancy === 'YES').length;
   let bytes = 0;
-  try{ bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size; }catch(e){}
+  try{ bytes = new Blob([localStorage.getItem(CACHE_KEY) || '']).size; }catch(e){}
   el.innerHTML = `
     <div class="rstat"><div class="l">Total Records</div><div class="v">${records.length}</div></div>
     <div class="rstat"><div class="l">In Transit</div><div class="v">${transit}</div></div>
@@ -1858,7 +2002,7 @@ function exportJSON(){
   if(!records.length){ toast('No records to back up', 'error'); return; }
   const payload = {
     app:'DR Tracking & Vehicle Receiving Management System',
-    version:5,
+    version:6,
     exportedAt: new Date().toISOString(),
     exportedAtPKT: pktNow().date + ' ' + pktNow().timeSec,
     count: records.length, records
@@ -1868,58 +2012,132 @@ function exportJSON(){
 }
 function importJSON(file){
   const reader = new FileReader();
-  reader.onload = e => {
+  reader.onload = async e => {
+    if(!isAdmin){ openLoginModal('Admin login required'); return; }
     try{
-      const parsed = JSON.parse(e.target.result);
+      const parsed   = JSON.parse(e.target.result);
       const incoming = Array.isArray(parsed) ? parsed : parsed.records;
       if(!Array.isArray(incoming)) throw new Error('Invalid backup format');
-      const clean = incoming.filter(r => r && r.drNumber).map(r => ({
-        id: r.id || uid(),
-        planId: r.planId || '',
-        drNumber: r.drNumber || '',
-        vehicleNumber: r.vehicleNumber || '',
-        site: r.site || '',
-        date: r.date || '',
-        palletized: r.palletized || 'PALLETIZED',
-        remarks: r.remarks || '',
-        dbms: r.dbms || 'NO',
-        timeIn: r.timeIn || '',
-        timeOut: r.timeOut || '',
-        discrepancy: r.discrepancy || '',
-        discrepancyDetail: r.discrepancyDetail || '',
-        receive: r.receive || '',
-        wms: r.wms || 'NO',
-        createdAt: r.createdAt || new Date().toISOString(),
-        updatedAt: r.updatedAt || new Date().toISOString()
-      }));
+      const clean = incoming.filter(r => r && r.drNumber).map(toDb);
       if(!clean.length) throw new Error('No valid records');
+
       const replace = records.length
         ? confirm(`Found ${clean.length} record(s).\n\nOK = REPLACE all data\nCancel = MERGE with existing`)
         : true;
-      if(replace) records = clean;
-      else {
+
+      if(replace){
+        const { error: delErr } = await supabase.from('dr_records').delete().not('id', 'is', null);
+        if(delErr) throw delErr;
+        const { error } = await supabase.from('dr_records').insert(clean);
+        if(error) throw error;
+        toast(`${clean.length} record(s) replaced`, 'info');
+      } else {
         const existing = new Set(records.map(r => r.drNumber.toLowerCase()));
-        let added = 0;
-        clean.forEach(r => {
-          if(!existing.has(r.drNumber.toLowerCase())){ records.push(r); existing.add(r.drNumber.toLowerCase()); added++; }
-        });
-        toast(`${added} record(s) merged`, 'info');
+        const toInsert = clean.filter(r => !existing.has(String(r.dr_number).toLowerCase()));
+        if(toInsert.length){
+          const { error } = await supabase.from('dr_records').insert(toInsert);
+          if(error) throw error;
+        }
+        toast(`${toInsert.length} record(s) merged`, 'info');
       }
-      saveData(); renderActiveView(); renderBackupStats(); updateFootCount();
-      toast('Backup restored successfully');
+      await commit('Backup restored successfully');
     }catch(err){ toast('Restore failed: ' + err.message, 'error'); }
   };
   reader.readAsText(file);
 }
 async function clearAllData(){
   if(!records.length){ toast('Nothing to delete', 'info'); return; }
-  const ok = await requirePassword('Delete ALL records');
-  if(!ok) return;
+  if(!isAdmin){ openLoginModal('Admin login required'); return; }
   if(!confirm(`Delete ALL ${records.length} DR record(s)?\n\nThis cannot be undone.`)) return;
   if(!confirm('Final confirmation — permanently delete all records?')) return;
-  records = []; authorizedEdits.clear(); editingId = null;
-  saveData(); clearForm(); renderActiveView(); renderBackupStats(); updateFootCount();
-  toast('All records deleted');
+  try{
+    const { error } = await supabase.from('dr_records').delete().not('id', 'is', null);
+    if(error) throw error;
+    editingId = null;
+    clearForm();
+    await commit('All records deleted');
+  }catch(err){ toast(err.message || 'Delete failed', 'error'); }
+}
+
+/* ============================================================
+   SITE SETTINGS
+   ============================================================ */
+async function loadSettingsForm(){
+  if(!supabase) return;
+  const { data, error } = await supabase.from('site_settings').select('value').eq('key', 'ui').single();
+  if(error || !data) return;
+  const v = data.value || {};
+  if($('#settingTitle'))    $('#settingTitle').value    = v.title    || '';
+  if($('#settingSubtitle')) $('#settingSubtitle').value = v.subtitle || '';
+  if($('#settingFooter'))   $('#settingFooter').value   = v.footer   || '';
+}
+async function saveSettings(){
+  if(!isAdmin){ openLoginModal('Admin login required'); return; }
+  if(!supabase){ toast('Supabase not configured', 'error'); return; }
+  const value = {
+    title:    $('#settingTitle').value.trim(),
+    subtitle: $('#settingSubtitle').value.trim(),
+    footer:   $('#settingFooter').value.trim()
+  };
+  try{
+    const { error } = await supabase.from('site_settings').upsert(
+      { key: 'ui', value, updated_by: currentSession.user.id },
+      { onConflict: 'key' }
+    );
+    if(error) throw error;
+    await applySettings();
+    toast('Settings saved');
+  }catch(err){ toast(err.message || 'Save failed', 'error'); }
+}
+async function applySettings(){
+  if(!supabase) return;
+  const { data, error } = await supabase.from('site_settings').select('value').eq('key', 'ui').single();
+  if(error || !data || !data.value) return;
+  const v = data.value;
+  if(v.title)    document.title = v.title;
+  if(v.subtitle){ const el = $('#pageSub'); if(el && !VIEW_META[currentView]) el.textContent = v.subtitle; }
+  if(v.footer){ const el = $('#footCustom'); if(el) el.textContent = v.footer; }
+}
+
+/* ============================================================
+   MIGRATE localStorage → Supabase
+   ============================================================ */
+async function migrateLocalToSupabase(){
+  if(!isAdmin){ openLoginModal('Admin login required'); return; }
+  let legacy = [];
+  try{
+    const raw = localStorage.getItem(LEGACY_KEY);
+    legacy = raw ? JSON.parse(raw) : [];
+  }catch(e){}
+  if(!Array.isArray(legacy) || !legacy.length){
+    toast('No legacy records found in localStorage', 'info'); return;
+  }
+  if(!confirm(`Push ${legacy.length} legacy record(s) to Supabase?\nExisting DR numbers will be skipped.`)) return;
+  try{
+    const existing = new Set(records.map(r => r.drNumber.toLowerCase()));
+    const toInsert = legacy
+      .filter(r => r && r.drNumber && !existing.has(String(r.drNumber).toLowerCase()))
+      .map(toDb);
+    if(!toInsert.length){ toast('Nothing new to push', 'info'); return; }
+    const { error } = await supabase.from('dr_records').insert(toInsert);
+    if(error) throw error;
+    await commit(`Pushed ${toInsert.length} legacy record(s) to Supabase`);
+  }catch(err){ toast(err.message || 'Migration failed', 'error'); }
+}
+
+/* ============================================================
+   REALTIME
+   ============================================================ */
+function initRealtime(){
+  if(!supabase) return;
+  if(realtimeChannel) supabase.removeChannel(realtimeChannel);
+  realtimeChannel = supabase
+    .channel('dr_records_changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dr_records' }, () => {
+      clearTimeout(window.__rtTimer);
+      window.__rtTimer = setTimeout(() => refreshRecords(), 250);
+    })
+    .subscribe();
 }
 
 /* ============================================================
@@ -1948,142 +2166,124 @@ document.addEventListener('click', e => {
     case 'ti-cancel':     closeTimeInModal(); break;
     case 'ti-save':       saveTimeIn(); break;
     case 'ti-now':        $('#tiTime').value = pktNow().time; break;
-    case 'auth-submit':   submitAuth(); break;
-    case 'auth-cancel':   finishAuth(false); break;
+    case 'open-login':    openLoginModal(); break;
+    case 'auth-submit':   submitLogin(); break;
+    case 'auth-cancel':   closeLoginModal(); break;
+    case 'logout':        logout(); break;
     case 'export-csv':    exportCSV(); break;
     case 'export-pdf':    exportPDF(); break;
     case 'print-report':  printReport(); break;
     case 'export-json':   exportJSON(); break;
-    case 'import-json':   $('#importFile').click(); break;
+    case 'import-json':   { const f = $('#importFile'); if(f) f.click(); break; }
     case 'clear-all':     clearAllData(); break;
-    case 'clear-filters': clearFilters(); break;
     case 'bulk-preview':  bulkPreviewNow(); break;
     case 'bulk-import':   bulkImportNow(); break;
-    case 'bulk-upload':   $('#bulkImportFile').click(); break;
+    case 'bulk-upload':   { const f = $('#bulkImportFile'); if(f) f.click(); break; }
     case 'bulk-clear':    bulkClear(); break;
+    case 'save-settings': saveSettings(); break;
+    case 'migrate-local': migrateLocalToSupabase(); break;
   }
 });
 
 /* ============================================================
-   FILTER BAR
+   MISC BINDINGS
    ============================================================ */
-function buildFilterBar(){
-  const bar = document.createElement('div');
-  bar.id = 'filterBar'; bar.className = 'filter-bar'; bar.style.display = 'none';
-  bar.innerHTML = `
-    <div class="field"><label>Date</label><input type="date" id="fDate"></div>
-    <div class="field" id="fStatusField"><label>Status</label>
-      <select id="fStatus">
-        <option value="">All Statuses</option>
-        <option value="IN TRANSIT">In Transit</option>
-        <option value="PENDING OFFLOADING">Pending Offloading</option>
-        <option value="CLOSED">Closed</option>
-      </select>
-    </div>
-    <div class="field"><label>Site</label><input type="text" id="fSite" placeholder="e.g. 7"></div>
-    <div class="field"><label>Stuffing</label>
-      <select id="fPallet">
-        <option value="">All</option>
-        <option value="PALLETIZED">Palletized</option>
-        <option value="NON-PALLETIZED">Non-Palletized</option>
-      </select>
-    </div>
-    <div class="field"><label>Vehicle</label><input type="text" id="fVehicle" placeholder="e.g. SMA-112"></div>
-    <button class="btn btn-ghost btn-sm" data-action="clear-filters">${ic('x',13)} Clear</button>`;
-  document.body.appendChild(bar);
-  $('#fDate').addEventListener('change', e => { filters.date = e.target.value; renderActiveView(); });
-  $('#fStatus').addEventListener('change', e => { filters.status = e.target.value; renderActiveView(); });
-  $('#fSite').addEventListener('input', e => { filters.site = e.target.value; renderActiveView(); });
-  $('#fPallet').addEventListener('change', e => { filters.pallet = e.target.value; renderActiveView(); });
-  $('#fVehicle').addEventListener('input', e => { filters.vehicle = e.target.value; renderActiveView(); });
-}
-function clearFilters(){
-  filters = { search:'', date:'', status:'', site:'', pallet:'', vehicle:'' };
-  ['fDate','fStatus','fSite','fPallet','fVehicle','globalSearch'].forEach(id => { const e = $('#'+id); if(e) e.value = ''; });
-  renderActiveView(); toast('Filters cleared', 'info');
+function bindMisc(){
+  $('#hamburger')?.addEventListener('click', openSidebar);
+  $('#overlay')?.addEventListener('click', closeSidebar);
+  $('#refreshBtn')?.addEventListener('click', refreshData);
+
+  $('#globalSearch')?.addEventListener('input', e => {
+    filters.search = e.target.value;
+    renderActiveView();
+  });
+
+  $('#editListSearch')?.addEventListener('input', renderEditList);
+
+  const importFileInput = $('#importFile');
+  if(importFileInput) importFileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    importJSON(file);
+    e.target.value = '';
+  });
+
+  const bulkFileInput = $('#bulkImportFile');
+  if(bulkFileInput) bulkFileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const text = ev.target.result;
+      $('#bulkImportText').value = text;
+      bulkPreviewNow();
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  $('#rFrom')?.addEventListener('change', () => {
+    if(reportPreset === 'custom'){ reportRange.from = $('#rFrom').value; renderReports(); }
+  });
+  $('#rTo')?.addEventListener('change', () => {
+    if(reportPreset === 'custom'){ reportRange.to = $('#rTo').value; renderReports(); }
+  });
+
+  $$('input[name="disc"]').forEach(r => {
+    r.addEventListener('change', () => setDiscrepancy(r.value));
+  });
+
+  // Close modals on backdrop click
+  ['#closeModal','#timeInModal','#authModal'].forEach(sel => {
+    const el = $(sel);
+    if(el) el.addEventListener('click', e => { if(e.target === el) el.classList.remove('show'); });
+  });
 }
 
 /* ============================================================
-   INIT
+   BOOTSTRAP
    ============================================================ */
-function init(){
-  loadData();
-  buildFilterBar();
+async function initApp(){
+  initSupabaseClient();
 
-  $('#hamburger').addEventListener('click', openSidebar);
-  $('#overlay').addEventListener('click', closeSidebar);
-  $('#globalSearch').addEventListener('input', e => { filters.search = e.target.value; renderActiveView(); });
-
-  // Topbar refresh
-  $('#refreshBtn').addEventListener('click', refreshData);
-
-  // Edit list search
-  $('#editListSearch').addEventListener('input', renderEditList);
-
-  // Form Enter key
-  ['planId','drNumber','vehicleNumber','site','remarks','date','timeIn','timeOut'].forEach(id => {
-    const el = $('#'+id);
-    if(el) el.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); handleSave(); } });
-  });
-  $$('input[name="disc"]').forEach(inp => inp.addEventListener('change', e => setDiscrepancy(e.target.value)));
-
-  $('#rFrom').addEventListener('change', () => {
-    reportRange.from = $('#rFrom').value; reportPreset = 'custom';
-    $$('.chip[data-preset]').forEach(c => c.classList.toggle('active', c.dataset.preset === 'custom'));
-    $('#customRange').classList.add('show'); renderReports();
-  });
-  $('#rTo').addEventListener('change', () => {
-    reportRange.to = $('#rTo').value; reportPreset = 'custom';
-    $$('.chip[data-preset]').forEach(c => c.classList.toggle('active', c.dataset.preset === 'custom'));
-    $('#customRange').classList.add('show'); renderReports();
-  });
-
-  // Modal backdrops / escape
-  $('#closeModal').addEventListener('click', e => { if(e.target.id === 'closeModal') closeModal(); });
-  $('#timeInModal').addEventListener('click', e => { if(e.target.id === 'timeInModal') closeTimeInModal(); });
-  $('#authModal').addEventListener('click', e => { if(e.target.id === 'authModal') finishAuth(false); });
-  document.addEventListener('keydown', e => {
-    if(e.key !== 'Escape') return;
-    if($('#closeModal').classList.contains('show'))       closeModal();
-    else if($('#timeInModal').classList.contains('show')) closeTimeInModal();
-    else if($('#authModal').classList.contains('show'))   finishAuth(false);
-  });
-  $('#modalTimeOut').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); saveClose(); } });
-  $('#tiTime').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); saveTimeIn(); } });
-  $('#authPassword').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); submitAuth(); } });
-
-  // File import
-  $('#importFile').addEventListener('change', e => {
-    const f = e.target.files && e.target.files[0]; if(f) importJSON(f); e.target.value = '';
-  });
-  $('#bulkImportFile').addEventListener('change', e => {
-    const f = e.target.files && e.target.files[0];
-    if(f){
-      const reader = new FileReader();
-      reader.onload = ev => { $('#bulkImportText').value = ev.target.result; bulkPreviewNow(); };
-      reader.readAsText(f);
+  if(supabase){
+    const { data } = await supabase.auth.getSession();
+    currentSession = data.session;
+    if(currentSession){
+      const { data: profile } = await supabase
+        .from('profiles').select('role').eq('id', currentSession.user.id).single();
+      isAdmin = profile && profile.role === 'admin';
     }
-    e.target.value = '';
-  });
-  $('#bulkUpdateExisting').addEventListener('change', () => { if(bulkPreview) renderBulkPreview(bulkPreview); });
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+      currentSession = session;
+      if(session){
+        const { data: profile } = await supabase
+          .from('profiles').select('role').eq('id', session.user.id).single();
+        isAdmin = profile && profile.role === 'admin';
+      } else {
+        isAdmin = false;
+      }
+      applyAuthUI();
+    });
+    initRealtime();
+    await loadData();
+    await applySettings();
+  } else {
+    records = readLocalCache();
+    console.warn('Supabase not configured — running in read-only local-cache mode. Fill SUPABASE_URL and SUPABASE_ANON_KEY.');
+  }
 
-  // Defaults
-  $('#rFrom').value = addDays(pktNow().date, -6);
-  $('#rTo').value = pktNow().date;
-  setPreset('today');
-  setDefaultDate();
-
+  bindMisc();
+  applyAuthUI();
   updateFootCount();
   updateClock();
-  navigate('dashboard');
-
-  setInterval(() => {
-    updateClock();
-    updateLiveCells();
-    if(currentView === 'dashboard') renderDashboard();
-  }, 1000);
+  setInterval(updateClock, 1000);
+  setInterval(updateLiveCells, 30000);
+  setDefaultDate();
+  renderActiveView();
 }
-document.addEventListener('DOMContentLoaded', init);
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+else initApp();
 </script>
 </body>
 </html>
